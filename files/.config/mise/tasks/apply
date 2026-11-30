@@ -1,9 +1,20 @@
 #!/usr/bin/env bash
-#MISE description="Install missing bootstrap packages, then apply dotfile changes"
+#MISE description="Converge this machine to the config with the full mise bootstrap (run plan first)"
+#MISE interactive=true
 set -euo pipefail
 
-echo "==> mise bootstrap --only packages"
-mise bootstrap --only packages
-echo
-echo "==> mise dot apply"
-mise dot apply
+# Args pass through, e.g. `mise run apply --yes`. plan doesn't preview
+# --upgrade, --update or --self-update.
+
+for arg in "$@"; do
+	case "${arg}" in
+	-n | --dry-run | -[!-]*n*)
+		# A bootstrap dry-run records task source hashes, so the next real run
+		# would skip the bootstrap subtasks that declare `sources`.
+		echo "apply: preview with 'mise run plan', not --dry-run." >&2
+		exit 1
+		;;
+	esac
+done
+
+exec mise bootstrap "$@"

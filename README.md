@@ -13,7 +13,7 @@ sources there. On Arch, install `yay` first (`install.sh` tells you how if it's 
 ```bash
 git clone git@github.com:s0undt3ch/dotfiles.git ~/projects/me/dotfiles
 cd ~/projects/me/dotfiles
-./install.sh            # add --work on a work machine, --dry-run to preview
+./install.sh            # add --work on a work machine
 ```
 
 `install.sh` installs mise if needed, then runs `mise bootstrap`, which links `~/.config/mise` to
@@ -22,9 +22,14 @@ the `bootstrap` task.
 
 ## Everyday use
 
-- Preview: `mise dot diff`, `mise bootstrap --dry-run`
-- Apply dotfiles: `mise dot apply`
-- Apply everything: `mise bootstrap`
+- Preview: `mise run plan` (read-only: resources, dotfile diffs, agents and tools, orphaned
+  dotfiles, the bootstrap task chain and undeclared packages)
+- Apply everything: `mise run apply` (the full `mise bootstrap`; arguments pass through)
+- Apply dotfiles only: `mise dot apply`
+- Undeclared packages: `mise run drift`
+- Don't use `mise bootstrap --dry-run` or `./install.sh --dry-run` on a set-up machine: it records
+  task source hashes, so the next real run skips the bootstrap subtasks that declare `sources`.
+  Rerun them with `mise run -f <task>`.
 - Edit a managed file: change it under `files/` in this repo, then apply
 
 > Do not hand-edit files under `~` (e.g. `~/.config/...`). They are copies; the next apply
@@ -41,7 +46,7 @@ the `bootstrap` task.
 | `files/.config/mise/config.linux.toml` | Linux-only pacman/AUR packages, system services and systemd units             |
 | `files/.config/mise/config.work.toml`  | Work-profile vars                                                             |
 | `files/.config/mise/conf.d/dotfiles.toml` | The `[dotfiles]` entries                                                   |
-| `files/.config/mise/tasks/`            | One-off setup tasks run by `mise bootstrap`                                   |
+| `files/.config/mise/tasks/`            | Setup tasks run by `mise bootstrap`, plus `plan`/`apply`/`drift`              |
 
 `miserc.toml` sets `auto_env = true`, so mise loads the `config.<os>.toml` file for the machine
 it runs on. A work machine also has a gitignored `files/.config/mise/miserc.local.toml` with

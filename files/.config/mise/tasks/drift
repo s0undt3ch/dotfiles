@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+#MISE description="List explicitly installed packages that no [bootstrap.packages] entry declares (formulae other packages need are left out)"
+set -euo pipefail
+
+# Not `mise bootstrap packages prune --dry-run`: the formula prune fails on the
+# pdl tap (needs Ruby 3), the cask prune skips Homebrew-owned casks, and
+# pacman/aur can't be pruned at all.
+
+status_json=$(mise bootstrap packages status --json)
+
+declared() {
+	jq -r '. as $s | $ARGS.positional[] | ($s[.].packages // [])[]
+		| select(.desired_state == "present") | .package' --args "$@" <<<"${status_json}" |
+		sort -u
+}
+
+# $1 label, $2 installed names, $3 declared names.
+report() {
+	local extra
+	extra=$(comm -23 <(printf '%s\n' "$2" | sed '/^$/d' | sort -u) <(printf '%s\n' "$3" | sort -u))
+	if [ -z "${extra}" ]; then
+		echo "${1}: none"
+	else
+		echo "${1}:"
+		printf '%s\n' "${extra}" | sed 's/^/  /'
+	fi
+}
+
+case "$(uname)" in
+Darwin)
+	export HOMEBREW_NO_AUTO_UPDATE=1
+	installed_formulae=$(brew leaves --installed-on-request)
+	installed_casks=$(brew list --cask -1)
+	declared_formulae=$(declared brew)
+	# aerospace and meet-nook come from the brew-tap-casks task: mise can't evaluate their taps.
+	declared_casks=$(
+		declared brew-cask
+		printf '%s\n' aerospace meet-nook
+	)
+	report "brew formulae installed on request" "${installed_formulae}" "${declared_formulae}"
+	report "brew casks" "${installed_casks}" "${declared_casks}"
+	;;
+Linux)
+	if ! command -v pacman >/dev/null 2>&1; then
+		echo "pacman not found; skipping."
+		exit 0
+	fi
+	installed=$(pacman -Qqe)
+	declared_pkgs=$(declared pacman aur)
+	report "pacman/aur packages installed explicitly" "${installed}" "${declared_pkgs}"
+	;;
+*)
+	echo "drift: unsupported OS $(uname); skipping."
+	;;
+esac

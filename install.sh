@@ -3,7 +3,8 @@
 #
 #   ./install.sh                  # install mise (if needed), then mise bootstrap
 #   ./install.sh --work           # same, and turn on the work profile
-#   ./install.sh --dry-run        # show what would change, don't apply
+#   ./install.sh --dry-run        # show what would change, don't apply; it records task
+#                                 # source hashes, so the next real run skips sourced tasks
 #
 # The checkout must live at ~/projects/me/dotfiles: the global mise config
 # (files/.config/mise, linked to ~/.config/mise) points its dotfile sources there.

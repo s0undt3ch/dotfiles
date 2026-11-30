@@ -59,9 +59,13 @@ macOS is supported via per-OS config files and Tera templates. Edits go to the
   profile alone, never on the OS; gate on the OS only for real platform
   differences (packages, paths, launchd vs systemd).
 - Task `sources` don't expand `~`: write `{{env.HOME}}/...`.
-- **Edit the source, not the target.** Preview with `mise dot diff` /
-  `mise bootstrap --dry-run`, then **ask** before `mise dot apply` or
-  `mise bootstrap`. Never hand-edit `~/.config/...`.
+- **Edit the source, not the target.** Preview with `mise run plan`
+  (read-only), then **ask** before `mise run apply` (the full
+  `mise bootstrap`), `mise bootstrap` or `mise dot apply`. Never hand-edit
+  `~/.config/...`.
+- Never run `mise bootstrap --dry-run` (or `./install.sh --dry-run`): it
+  records task source hashes, so the next real run skips the bootstrap
+  subtasks that declare `sources`. Recover with `mise run -f <task>`.
 - Nothing is tracked or autosaved: `history.enabled = false`; never use
   `mode = "track"`, `mise dot track` or the `history-watch` service.
 - Services are mise launchd agents / systemd units named `dev.mise.<name>`.
@@ -75,6 +79,10 @@ macOS is supported via per-OS config files and Tera templates. Edits go to the
 - `mise bootstrap --only packages` installs anything missing. Don't
   `yay -S` / `brew install` directly; add the line.
 - pacman and aur don't prune: removing a line doesn't uninstall the package.
+- `mise run drift` lists explicitly installed packages that no entry
+  declares. Declare them or uninstall them by hand. Don't rely on
+  `mise bootstrap packages prune` on macOS: the formula prune fails on the
+  `paddlehq/tooling/pdl` tap (needs Ruby 3).
 
 ## Conventions & gotchas
 

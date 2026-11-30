@@ -1,11 +1,84 @@
 #!/usr/bin/env bash
-#MISE description="Preview bootstrap resource changes and dotfile diffs without applying anything"
+#MISE description="Preview what apply would change, plus orphaned dotfiles and undeclared packages"
 set -uo pipefail
 
-rc=0
-echo "==> mise bootstrap plan"
-mise bootstrap plan || rc=1
+# Read-only previews only. Never `mise bootstrap --dry-run`: it records task
+# source hashes, so the next apply would skip the subtasks that declare `sources`.
+
+failed=0
+pending=""
+
+section() {
+	printf '\n==> %s\n' "$1"
+}
+
+# Prints each task the given task runs, recursing into task-only wrappers.
+chain() {
+	local task sub info
+	for task in $(mise tasks info "$1" --json | jq -r '.run[] | objects | .task // empty'); do
+		info=$(mise tasks info "${task}" --json) || return 1
+		sub=$(jq -r '.run[] | objects | .task // empty' <<<"${info}")
+		if [ -n "${sub}" ]; then
+			chain "${task}" || return 1
+		elif [ "$(jq '.sources | length' <<<"${info}")" -gt 0 ]; then
+			printf '  %-22s when its sources change\n' "${task}"
+		else
+			printf '  %-22s every run\n' "${task}"
+		fi
+	done
+}
+
+section "Packages, files, services, repos (mise bootstrap plan)"
+out=$(mise bootstrap plan --detailed-exitcode 2>&1)
+rc=$?
+printf '%s\n' "${out}" | grep -v '^unchanged '
+case "${rc}" in
+0) ;;
+2) pending="${pending} resources" ;;
+*) failed=1 ;;
+esac
+
+section "Dotfile content (mise dot diff)"
+mise dot diff || failed=1
+
+section "Dotfiles, agents, units, shell, tools (mise bootstrap status)"
+# bootstrap plan already covers the deleted parts. Unknown states are shown, not hidden.
+if out=$(mise bootstrap status --json) && rows=$(jq -r '
+	del(.packages, .files, .services, .repos, .accounts, .compose, .firewall)
+	| to_entries[] | .key as $part | .value | .. | objects
+	| select(has("state") and (.state | IN("applied", "installed", "loaded") | not))
+	| [$part, (.tool // .target // .label // .name // "?"), .state] | @tsv' <<<"${out}"); then
+	if [ -z "${rows}" ]; then
+		echo "every part matches the config"
+	else
+		pending="${pending} status"
+		printf '%s\n' "${rows}"
+	fi
+else
+	failed=1
+fi
+
+section "Orphaned dotfiles (apply removes these only with --prune-dotfiles)"
+if out=$(mise dot status --json) && rows=$(jq -r '
+	(.orphaned // [])[] | [(.target // .path // "?"), .state] | @tsv' <<<"${out}"); then
+	printf '%s\n' "${rows:-none}"
+else
+	failed=1
+fi
+
+section "Bootstrap task chain (apply always runs it last)"
+chain bootstrap || failed=1
+
+section "Undeclared packages (apply leaves these alone)"
+"$(dirname "$0")/drift" || failed=1
+
 echo
-echo "==> mise dot diff"
-mise dot diff || rc=1
-exit "$rc"
+if [ "${failed}" -ne 0 ]; then
+	echo "plan: a preview failed; read the errors above before applying." >&2
+	exit 1
+fi
+if [ -z "${pending}" ]; then
+	echo "plan: in sync; apply would only rerun the bootstrap task chain."
+else
+	echo "plan: changes pending (${pending# }); run 'mise run apply'."
+fi
