@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#MISE description="Install missing bootstrap packages, then apply dotfile changes"
+set -euo pipefail
+
+echo "==> mise bootstrap --only packages"
+mise bootstrap --only packages
+echo
+echo "==> mise dot apply"
+mise dot apply

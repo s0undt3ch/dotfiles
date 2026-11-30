@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#MISE description="Preview bootstrap resource changes and dotfile diffs without applying anything"
+set -uo pipefail
+
+rc=0
+echo "==> mise bootstrap plan"
+mise bootstrap plan || rc=1
+echo
+echo "==> mise dot diff"
+mise dot diff || rc=1
+exit "$rc"
