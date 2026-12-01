@@ -1,31 +1,31 @@
 # macOS overrides for config.toml; keep versions in step with it.
 
 [tools]
-  "github:fkiene/llmtrim" = "0.13.8"
+  "github:fkiene/llmtrim" = "0.13.9"
   "github:qdrant/qdrant"  = "1.20.2"
 
   # Work-only (Paddle).
-  aws = { version = "2.42.1", symlink_bins = "true" }
+  aws = { version = "2.43.0", symlink_bins = "true" }
   # pydantic-core has no 3.15 wheel yet. --managed-python skips Homebrew's
   # OpenSSL 4 build, which lacks the ssl.PROTOCOL_TLSv1 the connector needs.
   "pipx:snowflake-cli"    = { version = "3.34.0", uvx_args = "--python 3.14 --managed-python" }
   "npm:@dust-tt/dust-cli" = "0.4.6"
-  "npm:@elgato/cli"       = "1.10.5"
+  "npm:@elgato/cli"       = "1.10.6"
 
   # macOS-only CLI tools, moved off Homebrew.
   ast-grep                     = "0.51.3"
   "pipx:codespell"             = "2.4.3"
   copier                       = "9.19.1"
-  docker-compose               = "5.8.0"
+  docker-compose               = "5.8.1"
   git-filter-repo              = "2.47.0"
   git-lfs                      = "3.8.1"
   gum                          = "2.0.2"
   hadolint                     = "2.15.1"
   helm                         = "4.3.2"
-  helm-ls                      = "0.5.4"
+  helm-ls                      = "0.5.5"
   "github:pamburus/hl"         = "0.36.5"
   kubeconform                  = "0.8.0"
-  "github:grafana/mcp-grafana" = "2.3.0"
+  "github:grafana/mcp-grafana" = "2.4.0"
   prettier                     = "3.10.1"
   "npm:sql-formatter"          = "15.10.0"
   terraform                    = "1.17.2"
