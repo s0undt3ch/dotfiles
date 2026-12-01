@@ -14,6 +14,12 @@
   // the weekly schedule above.
   osvVulnerabilityAlerts: true,
 
+  // OSV alerts only cover direct npm deps; regenerating the lockfile keeps
+  // the indirect ones fresh.
+  lockFileMaintenance: {
+    enabled: true,
+  },
+
   // The pre-commit manager is disabled by default — turn it on so the
   // hook `rev:` pins in .pre-commit-config.yaml get updated too.
   "pre-commit": {
