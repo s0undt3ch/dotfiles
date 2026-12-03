@@ -26,6 +26,11 @@
   herdr                        = "0.9.5"
   vale                         = "3.29.0"
 
+  # Renderers for my herdr-md fork: mermaid diagrams and LaTeX maths to SVG.
+  # merman ships cli, lsp and sdk tarballs per platform; matching keeps the cli.
+  "github:Latias94/merman[matching=merman-cli]" = "0.11.0"
+  "github:erweixin/RaTeX"                       = "0.1.16" # render-svg, KaTeX fonts built in
+
   # llmtrim CLI, required by the llmtrim-herdr plugin (herdr-lazy plugins.list).
   # Prebuilt Rust binary from GitHub releases — avoids the npm/Node wrapper.
   # On linux x86_64 the release ships two candidate assets (plain musl CLI and a
