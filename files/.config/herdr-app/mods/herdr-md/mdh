@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """mdh: drive the Herdr md viewer from a shell (built for Claude).
 
-  mdh open FILE [--down]                       open FILE in a viewer pane beside the calling terminal's pane
-                                                (the focused pane if that is unknown)
+  mdh open FILE [--down] [--notify]            open FILE in a viewer pane beside the calling terminal's pane
+                                                (the focused pane if that is unknown); --notify sends
+                                                this terminal a line when the person pins
   mdh hl FILE --lines 40-52 [--note TEXT]      highlight source lines (replaces existing highlights)
   mdh hl FILE --text "a quote" [--note TEXT]   highlight the block containing a quote
         [--color yellow|green|red|blue|purple|cyan] [--add]  (--add keeps earlier highlights)
@@ -12,6 +13,7 @@
   mdh video FILE [N] play|pause|toggle [T]      play or pause video N (1-based, default 1) in FILE
   mdh video FILE [N] seek T                     jump to time T (seconds or m:ss); keeps playing or paused
   mdh sel                                       print what the person last sent from the viewer
+                                                (this terminal's viewers first, then any)
                                                 (V to select, p to pin): file, lines, text
   mdh pick                                      open the file picker (ctrl-p) in the focused viewer,
                                                 or in the only one; with no viewer open, open an empty
@@ -67,6 +69,36 @@ def split_args(direction, props):
     return args
 
 
+def sel_file(terminal=None):
+    """Where a pin lands: one file per terminal that opened the viewer (so two
+    agents reviewing at once don't read each other's pins), else the shared one."""
+    if terminal:
+        return os.path.join(DIR, "selection-" + re.sub(r"[^a-zA-Z0-9]+", "_", terminal) + ".json")
+    return os.path.join(DIR, "selection.json")
+
+
+def read_sel(terminal=None):
+    """This terminal's pin if it has one, else the latest pin from any viewer."""
+    for f in ([sel_file(terminal)] if terminal else []) + [sel_file()]:
+        try:
+            with open(f) as fh:
+                return json.load(fh)
+        except (OSError, ValueError):
+            pass
+    return None
+
+
+def open_props(path, terminal=None, notify=False):
+    """Props for a viewer opened from this shell: it remembers its owner terminal,
+    and with notify it tells that terminal when the person pins."""
+    props = {"file": path}
+    if terminal:
+        props["owner"] = terminal
+        if notify:
+            props["notify"] = True
+    return props
+
+
 def key(path):
     return os.path.join(DIR, re.sub(r"[^a-zA-Z0-9]+", "_", path) + ".json")
 
@@ -92,7 +124,7 @@ def save(path, state, focus=None):
 def main():
     p = argparse.ArgumentParser(prog="mdh", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
-    o = sub.add_parser("open"); o.add_argument("file"); o.add_argument("--down", action="store_true")
+    o = sub.add_parser("open"); o.add_argument("file"); o.add_argument("--down", action="store_true"); o.add_argument("--notify", action="store_true")
     h = sub.add_parser("hl"); h.add_argument("file")
     h.add_argument("--lines"); h.add_argument("--text"); h.add_argument("--note")
     h.add_argument("--color", default="yellow"); h.add_argument("--add", action="store_true")
@@ -123,18 +155,17 @@ def main():
         r = subprocess.run(["herdr-app", "do", "pane.split", json.dumps(args)], capture_output=True, text=True)
         sys.stdout.write(r.stdout); sys.stderr.write(r.stderr); sys.exit(r.returncode)
     if a.cmd == "sel":
-        try:
-            with open(os.path.join(DIR, "selection.json")) as f:
-                print(json.dumps(json.load(f), indent=1))
-        except OSError:
+        sel = read_sel(os.environ.get("HC_TERMINAL_ID"))
+        if sel is None:
             sys.exit("mdh: nothing pinned (in the viewer: V, move, p)")
+        print(json.dumps(sel, indent=1))
         return
     path = os.path.abspath(os.path.expanduser(a.file))
 
     if a.cmd == "open":
         if not os.path.isfile(path):
             sys.exit(f"mdh: no such file: {path}")
-        args = split_args("down" if a.down else "right", {"file": path})
+        args = split_args("down" if a.down else "right", open_props(path, os.environ.get("HC_TERMINAL_ID"), a.notify))
         r = subprocess.run(["herdr-app", "do", "pane.split", json.dumps(args)], capture_output=True, text=True)
         sys.stdout.write(r.stdout); sys.stderr.write(r.stderr); sys.exit(r.returncode)
 
