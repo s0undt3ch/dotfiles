@@ -6,20 +6,20 @@
   "github:abhinav/git-spice" = "0.33.0"
   # onnxruntime (via chromadb) has no cp315 wheel yet.
   "pipx:mempalace" = { version = "3.12.0", uvx_args = "--python 3.14" }
-  usage            = "7.4.1"
+  usage            = "7.5.0"
 
   python                   = "3.15.2"
-  uv                       = "0.13.10"
-  github-cli               = "2.106.0"
+  uv                       = "0.13.13"
+  github-cli               = "2.106.1"
   aqua                     = "2.66.1"
-  semgrep                  = "1.187.0"
-  "aqua:s0undt3ch/ToolR"   = "0.37.0"
+  semgrep                  = "1.188.0"
+  "aqua:s0undt3ch/ToolR"   = "0.37.1"
   "aqua:redhat-et/ripwire" = "0.7.0"
   bun                      = "1.4.5"
   "aqua:quarylabs/sqruff"  = "0.44.0"
   jq                       = "1.8.2"
   "aqua:orhun/git-cliff"   = "2.14.2"
-  atuin                    = "18.25.1"
+  atuin                    = "18.26.0"
 
   node                         = "26.14.0"
   "aqua:quarto-dev/quarto-cli" = "1.11.9"
@@ -28,7 +28,7 @@
 
   # Renderers for my herdr-md fork: mermaid diagrams and LaTeX maths to SVG.
   # merman ships cli, lsp and sdk tarballs per platform; matching keeps the cli.
-  "github:Latias94/merman[matching=merman-cli]" = "0.11.0"
+  "github:Latias94/merman[matching=merman-cli]" = "0.12.0"
   "github:erweixin/RaTeX"                       = "0.1.16" # render-svg, KaTeX fonts built in
 
   # llmtrim CLI, required by the llmtrim-herdr plugin (herdr-lazy plugins.list).
@@ -39,7 +39,7 @@
 
   # MemPalace vector store, run as a user service (qdrant launchd/systemd unit).
   # Linux x86_64 ships gnu and musl tarballs; pin gnu so the pick is stable.
-  "github:qdrant/qdrant[matching=linux-gnu]" = "1.20.2"
+  "github:qdrant/qdrant[matching=linux-gnu]" = "1.20.3"
 
 [settings]
   python.uv_venv_auto                 = true
