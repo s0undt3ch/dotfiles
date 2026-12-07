@@ -14,7 +14,7 @@
   aqua                     = "2.66.1"
   semgrep                  = "1.188.0"
   "aqua:s0undt3ch/ToolR"   = "0.37.1"
-  "aqua:redhat-et/ripwire" = "0.7.0"
+  "aqua:redhat-et/ripwire" = "0.7.1"
   bun                      = "1.4.5"
   "aqua:quarylabs/sqruff"  = "0.44.0"
   jq                       = "1.8.2"
@@ -24,11 +24,11 @@
   node                         = "26.14.0"
   "aqua:quarto-dev/quarto-cli" = "1.11.9"
   herdr                        = "0.9.5"
-  vale                         = "3.29.0"
+  vale                         = "3.30.0"
 
   # Renderers for my herdr-md fork: mermaid diagrams and LaTeX maths to SVG.
   # merman ships cli, lsp and sdk tarballs per platform; matching keeps the cli.
-  "github:Latias94/merman[matching=merman-cli]" = "0.12.0"
+  "github:Latias94/merman[matching=merman-cli]" = "0.12.1"
   "github:erweixin/RaTeX"                       = "0.1.16" # render-svg, KaTeX fonts built in
 
   # llmtrim CLI, required by the llmtrim-herdr plugin (herdr-lazy plugins.list).
