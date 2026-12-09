@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -11,21 +10,14 @@ from toolr import Context, command_group
 from toolr.types import AbsolutePath
 
 from tools.backup._archive import suffix, write_archive
+from tools.backup._index import ARCHIVE_NAME, build_index, changed_paths, read_index
 from tools.backup._selection import Selection, add_secrets, select
 
 files = command_group("files", "File utilities", description="Commands that work on files.")
 
-ARCHIVE_NAME = re.compile(r"^toolr-bak-\d{8}-\d{6}\.tar\.(zst|gz)$")
-
 
 @files.command
-def bak(
-    ctx: Context,
-    path: AbsolutePath,
-    *,
-    output: AbsolutePath | None = None,
-    dry_run: bool = False,
-) -> None:
+def bak(ctx: Context, path: AbsolutePath, *, output: AbsolutePath | None = None, dry_run: bool = False) -> None:
     """Back up a file or directory to a compressed archive.
 
     Leaves out junk, build output, gitignored files and most credentials.
@@ -37,6 +29,43 @@ def bak(
         output: Archive to write. Defaults to a timestamped file in ~/Backups.
         dry_run: Show what would be included, and write nothing.
     """
+    _back_up(ctx, path, output=output, dry_run=dry_run)
+
+
+@files.command
+def bak_update(
+    ctx: Context,
+    backup: AbsolutePath,
+    *,
+    output: AbsolutePath | None = None,
+    dry_run: bool = False,
+) -> None:
+    """Pack what is new or changed since an earlier backup.
+
+    The earlier backup says what was backed up. To restore, extract the full
+    backup and then each update in order. Deleted files are not removed.
+
+    Args:
+        backup: The most recent backup or update to build on.
+        output: Archive to write. Defaults to a timestamped file in ~/Backups.
+        dry_run: Show what changed, and write nothing.
+    """
+    if not backup.is_file():
+        ctx.exit(1, f"no such backup: {backup}")
+    index = read_index(backup)
+    if not index:
+        ctx.exit(1, f"no index in {backup}")
+    _back_up(ctx, Path(index["source"]), output=output, dry_run=dry_run, previous=(backup, index))
+
+
+def _back_up(
+    ctx: Context,
+    path: Path,
+    *,
+    output: Path | None,
+    dry_run: bool,
+    previous: tuple[Path, dict] | None = None,
+) -> None:
     if not (path.exists() or path.is_symlink()):
         ctx.exit(1, f"no such path: {path}")
     home = Path.home()
@@ -49,15 +78,24 @@ def bak(
 
     selection = select(path, home=home, exclude=_excluded(path, output, backups))
     _report(ctx, selection)
-    if dry_run:
-        _preview(ctx, path, selection)
-        return
-    if selection.secrets and sys.stdin.isatty():
+    if not dry_run and selection.secrets and sys.stdin.isatty():
         if ctx.prompt("Include these secrets?", expected_type=bool, default=False):
             add_secrets(selection, home=home)
 
+    paths, base = selection.paths, None
+    if previous:
+        base = previous[0].name
+        paths, count = changed_paths(path, selection.paths, previous[1])
+        ctx.info(f"{count} new or changed since {base}")
+        if not count:
+            return
+    if dry_run:
+        _preview(ctx, path, selection)
+        return
+
     output.parent.mkdir(parents=True, exist_ok=True)
-    if write_archive(path, selection.paths, output) != 0:
+    index = build_index(path, selection.paths, base)
+    if write_archive(path, paths, output, index=index) != 0:
         ctx.exit(1, f"archive written, but tar reported errors: {output}")
     ctx.info(f"wrote {output} ({_human(output.stat().st_size)})")
 
