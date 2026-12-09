@@ -1,0 +1,105 @@
+# claude-statusline settings, all commented out so the defaults still apply.
+# Save your file as config.yaml in the claude-statusline folder of your Claude config directory.
+# "claude-statusline help" shows the exact path.
+# To change a setting, remove the "# " in front of it.
+# When it sits in a section, remove the "# " in front of the section header too.
+# Delete the settings you do not change, so that future defaults reach you.
+# If you toggle comments in an editor, the explanations stay commented,
+# because only the lines you pick lose their "# ".
+#
+# Segments to render, in order.
+segments:
+  - path
+  - model
+  - ctx
+  - tokens
+  - cache
+  - boot
+  - skills
+  - skills_stripped
+  - agent_skills
+  - mem
+  - rate5h
+  - rate7d
+# # Glyph drawn between segments.
+# separator: "·"
+#
+# Colour theme: a built-in name (classic or gradient) or the path to a theme file; a path contains / or starts with ~.
+theme: capsule
+icons: nerd
+#
+# hooks:
+#   # Seconds a custom segment hook's result is reused before the hook runs again; a hook can override it with a "# statusline-ttl: <seconds>" line in its first 20 lines.
+#   ttl: 60
+#   # Seconds a hook may run before it is killed; the last result is kept.
+#   timeout: 2
+#
+# snapshot:
+#   # Save the latest session payload for other tools to read (true or false).
+#   enabled: true
+#   # Where to save it; empty means usage-latest.json in your Claude config directory.
+#   path: ""
+
+path:
+  # Directory prefixes to strip from the path, as a list; a leading ~ means your home directory.
+  strip:
+    - ~/projects
+  # Show the git branch after the path (true or false).
+  branch: true
+  # Directories that hold git worktrees, as a list; relative entries are relative to the main repository and a leading ~ means your home directory. Empty means off.
+  worktrees:
+    - .worktrees
+    - .claude/worktrees
+  # Show the theme's emoji before the branch (true or false).
+  emoji: true
+model:
+  # Show the effort level after the model name (true or false).
+  effort: true
+
+# ctx:
+#   # Context bar width in cells on a wide terminal (160 columns or more).
+#   width: 10
+#   # Context bar width below 160 columns.
+#   width_medium: 8
+#   # Context bar width below 120 columns.
+#   width_narrow: 6
+#   # Context usage percentage at or above which the fill turns amber.
+#   warn: 50
+#   # Context usage percentage at or above which the fill turns red.
+#   bad: 90
+#
+# cache:
+#   # Prompt cache hit percentage below which the cache figure turns red.
+#   warn: 5
+#
+# rate5h:
+#   # Text shown before the 5 hour bar.
+#   label: 5h
+#   # Bar width in cells on a wide terminal (160 columns or more).
+#   width: 20
+#   # Bar width below 160 columns.
+#   width_medium: 14
+#   # Bar width below 120 columns.
+#   width_narrow: 10
+#   # Pace deviation, in percentage points, beyond which the fill turns amber.
+#   warn: 20
+#   # Pace deviation, in percentage points, beyond which the fill turns red.
+#   bad: 40
+#   # Usage percentage at or above which the fill is always red.
+#   hard_cap: 95
+#
+# rate7d:
+#   # Text shown before the 7 day bar.
+#   label: 7d
+#   # Bar width in cells on a wide terminal (160 columns or more).
+#   width: 20
+#   # Bar width below 160 columns.
+#   width_medium: 14
+#   # Bar width below 120 columns.
+#   width_narrow: 10
+#   # Pace deviation, in percentage points, beyond which the fill turns amber.
+#   warn: 10
+#   # Pace deviation, in percentage points, beyond which the fill turns red.
+#   bad: 20
+#   # Usage percentage at or above which the fill is always red.
+#   hard_cap: 95

@@ -7,6 +7,8 @@
 [settings]
   disable_tools = ["github:fkiene/llmtrim"]
 
-# The personal profile lives in ~/.claude-personal here; give it the same output style.
+# The personal profile lives in ~/.claude-personal here; give it the same output style and status line.
 [dotfiles]
-  "~/.claude-personal/settings.json/output-style" = { source = "~/projects/me/dotfiles/files/.claude/settings.output-style.merge.json", merge = true }
+  "~/.claude-personal/settings.json/output-style"    = { source = "~/projects/me/dotfiles/files/.claude/settings.output-style.merge.json", merge = true }
+  "~/.claude-personal/settings.json/statusline"      = { source = "~/projects/me/dotfiles/files/.claude/settings.statusline.merge.json", merge = true }
+  "~/.claude-personal/claude-statusline/config.yaml" = { mode = "copy", source = "~/projects/me/dotfiles/files/.claude/claude-statusline/config.yaml" }

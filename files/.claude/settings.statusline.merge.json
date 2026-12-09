@@ -1,0 +1,15 @@
+{
+  "extraKnownMarketplaces": {
+    "claude-statusline": {
+      "source": {
+        "source": "github",
+        "repo": "PaddleHQ/claude-statusline"
+      },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "statusline@claude-statusline": true,
+    "paddle-statusline@paddle-claude-plugin-marketplace": false
+  }
+}
