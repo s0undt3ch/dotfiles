@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -11,6 +12,7 @@ from toolr.types import AbsolutePath
 
 from tools.backup._archive import suffix, write_archive
 from tools.backup._index import ARCHIVE_NAME, build_index, changed_paths, read_index
+from tools.backup._restore import extract, find_chain
 from tools.backup._selection import Selection, add_secrets, select
 
 files = command_group("files", "File utilities", description="Commands that work on files.")
@@ -56,6 +58,35 @@ def bak_update(
     if not index:
         ctx.exit(1, f"no index in {backup}")
     _back_up(ctx, Path(index["source"]), output=output, dry_run=dry_run, previous=(backup, index))
+
+
+@files.command
+def restore(ctx: Context, backup: AbsolutePath, destination: AbsolutePath) -> None:
+    """Restore a backup, applying its updates in order.
+
+    Given a full backup, every update built on it is applied. Given an update,
+    the restore stops there. Files deleted between backups come back.
+
+    Args:
+        backup: A full backup or one of its updates.
+        destination: Folder to restore into. It must not already hold what was backed up.
+    """
+    if not backup.is_file():
+        ctx.exit(1, f"no such backup: {backup}")
+    try:
+        archives, source = find_chain(backup)
+    except ValueError as error:
+        ctx.exit(1, str(error))
+    target = destination / Path(source).name
+    if target.exists() or target.is_symlink():
+        ctx.exit(1, f"refusing to restore over: {target}")
+    for archive in archives:
+        ctx.info(f"extracting {archive.name}")
+    try:
+        extract(archives, destination)
+    except subprocess.CalledProcessError:
+        ctx.exit(1, f"tar failed, restore is incomplete: {target}")
+    ctx.info(f"restored {target}")
 
 
 def _back_up(
