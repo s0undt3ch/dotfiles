@@ -28,6 +28,9 @@ TRUSTED_DIRS = frozenset({".ssh", ".gnupg"})
 SECRET_NAMES = (
     ".claude.json",
     "*_history",
+    "*.history",
+    "*.historynew",
+    "history.sqlite",
     "*token*",
     "*secret*",
     "*credential*",

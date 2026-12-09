@@ -135,3 +135,72 @@ def test_unreadable_dir_reported(tmp_path):
         os.chmod(locked, 0o755)
     assert locked in sel.unreadable
     assert tmp_path / "ok" in sel.paths
+
+
+def test_decomposed_unicode_names_survive_git(tmp_path):
+    tracked = "tracked-ção.txt"
+    untracked = "canção.txt"
+    write(tmp_path / tracked)
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "add", ".")
+    write(tmp_path / untracked)
+    got = names(tmp_path, select(tmp_path, home=tmp_path).paths)
+    assert {tracked, untracked} <= got
+
+
+def test_unenterable_dir_does_not_abort(tmp_path):
+    locked = tmp_path / "locked"
+    write(locked / "f")
+    write(tmp_path / "ok")
+    os.chmod(locked, 0o644)
+    try:
+        sel = select(tmp_path, home=tmp_path)
+    finally:
+        os.chmod(locked, 0o755)
+    assert locked in sel.unreadable
+    assert tmp_path / "ok" in sel.paths
+
+
+def test_vanishing_file_does_not_abort(tmp_path, monkeypatch):
+    gone = write(tmp_path / "gone")
+    write(tmp_path / "ok")
+    real = Path.lstat
+
+    def lstat(self):
+        if self == gone:
+            raise FileNotFoundError(self)
+        return real(self)
+
+    monkeypatch.setattr(Path, "lstat", lstat)
+    sel = select(tmp_path, home=tmp_path)
+    assert tmp_path / "ok" in sel.paths and gone not in sel.paths
+
+
+def test_worktree_kept_when_its_main_repo_is_left_out(tmp_path):
+    repo = tmp_path / "Desktop/repo"
+    write(repo / "a")
+    git(repo, "init", "-q")
+    git(repo, "add", "a")
+    git(repo, "commit", "-qm", "a")
+    git(repo, "worktree", "add", "-q", str(tmp_path / "wt"))
+    write(tmp_path / "wt/uncommitted")
+    sel = select(tmp_path, home=tmp_path)
+    assert {"wt/a", "wt/uncommitted"} <= names(tmp_path, sel.paths)
+    assert not sel.skipped_worktrees
+
+
+def test_git_failure_is_reported(tmp_path):
+    write(tmp_path / "repo/a")
+    git(tmp_path / "repo", "init", "-q")
+    (tmp_path / "repo/.git/index").write_bytes(b"broken")
+    assert select(tmp_path, home=tmp_path).git_failed == [tmp_path / "repo"]
+
+
+def test_secret_dir_with_a_tracked_file_still_asks_about_the_rest(tmp_path):
+    write(tmp_path / "credentials/README")
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "add", ".")
+    write(tmp_path / "credentials/prod.json")
+    sel = select(tmp_path, home=tmp_path)
+    assert "credentials/README" in names(tmp_path, sel.paths)
+    assert names(tmp_path, sel.secrets) == {"credentials/prod.json"}

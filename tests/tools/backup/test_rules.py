@@ -77,3 +77,11 @@ def test_secrets(rel):
 )
 def test_kept(rel):
     assert check(rel) is Verdict.KEEP
+
+
+@pytest.mark.parametrize(
+    "rel",
+    [".zsh_sessions/A1.history", ".zsh_sessions/A1.historynew", ".ipython/profile_default/history.sqlite"],
+)
+def test_other_history_files_are_secrets(rel):
+    assert check(rel) is Verdict.SECRET

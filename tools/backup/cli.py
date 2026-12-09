@@ -99,6 +99,8 @@ def _back_up(
 ) -> None:
     if not (path.exists() or path.is_symlink()):
         ctx.exit(1, f"no such path: {path}")
+    if path.is_symlink() and path.exists():
+        path = path.resolve()
     home = Path.home()
     backups = home / "Backups"
     if output is None:
@@ -145,6 +147,7 @@ def _report(ctx: Context, selection: Selection) -> None:
         ("Secrets, left out unless you say otherwise", selection.secrets),
         ("Worktrees skipped", selection.skipped_worktrees),
         ("Could not read", selection.unreadable),
+        ("git failed, so .gitignore and tracked files were not honoured in", selection.git_failed),
     ):
         if paths:
             ctx.info(f"{title}:")

@@ -53,3 +53,10 @@ def test_missing_path_exits(home):
     with pytest.raises(SystemExit) as exc:
         bak(make_context(home), home / "nope")
     assert exc.value.code != 0
+
+
+def test_symlinked_path_backs_up_what_it_points_to(home):
+    (home / "link").symlink_to(home / "p")
+    out = home / "o.tar.zst"
+    bak(make_context(home), home / "link", output=out)
+    assert "./p/a" in listing(out)
