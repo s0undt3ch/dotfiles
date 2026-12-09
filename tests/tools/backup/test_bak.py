@@ -3,7 +3,7 @@ import subprocess
 import pytest
 from toolr.testing import make_context
 
-from tools.files import bak
+from tools.backup.cli import bak
 
 
 def listing(archive):
