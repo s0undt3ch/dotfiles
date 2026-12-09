@@ -82,7 +82,7 @@ def restore(ctx: Context, backup: AbsolutePath, destination: AbsolutePath) -> No
     for archive in archives:
         ctx.info(f"extracting {archive.name}")
     if not extract(archives, destination):
-        ctx.exit(1, f"tar failed, restore is incomplete: {target}")
+        ctx.exit(1, f"restore is incomplete: {target}")
     ctx.info(f"restored {target}")
 
 
@@ -125,8 +125,9 @@ def _back_up(
 
     output.parent.mkdir(parents=True, exist_ok=True)
     index = build_index(path, selection.paths, base)
-    if write_archive(path, paths, output, index=index) != 0:
-        ctx.exit(1, f"archive written, but tar reported errors: {output}")
+    failed = write_archive(path, paths, output, index=index)
+    if failed:
+        ctx.exit(1, f"archive written, but {failed} paths could not be archived: {output}")
     ctx.info(f"wrote {output} ({_human(output.stat().st_size)})")
 
 

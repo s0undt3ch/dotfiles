@@ -33,6 +33,6 @@ def test_refuses_existing_output(tmp_path):
     assert out.read_text() == "keep me"
 
 
-def test_tar_that_cannot_start_does_not_hang(tmp_path):
+def test_missing_file_is_reported(tmp_path):
     (tmp_path / "f").write_text("x")
     assert write_archive(tmp_path / "f", [tmp_path / "missing"], tmp_path / "b.tar.zst") != 0
