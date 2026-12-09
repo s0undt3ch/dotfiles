@@ -81,7 +81,7 @@ def restore(ctx: Context, backup: AbsolutePath, destination: AbsolutePath) -> No
         ctx.exit(1, f"refusing to restore over: {target}")
     for archive in archives:
         ctx.info(f"extracting {archive.name}")
-    if not extract(archives, destination):
+    if not extract(archives, destination, target.name):
         ctx.exit(1, f"restore is incomplete: {target}")
     ctx.info(f"restored {target}")
 
@@ -112,11 +112,11 @@ def _back_up(
         if ctx.prompt("Include these secrets?", expected_type=bool, default=False):
             add_secrets(selection, home=home)
 
-    paths, base = selection.paths, None
+    index = build_index(path, selection.paths, previous[1] if previous else None)
+    paths = selection.paths
     if previous:
-        base = previous[0].name
-        paths, count = changed_paths(path, selection.paths, previous[1])
-        ctx.info(f"{count} new or changed since {base}")
+        paths, count = changed_paths(path, selection.paths, index, previous[1])
+        ctx.info(f"{count} new or changed since {previous[0].name}")
         if not count:
             return
     if dry_run:
@@ -124,7 +124,6 @@ def _back_up(
         return
 
     output.parent.mkdir(parents=True, exist_ok=True)
-    index = build_index(path, selection.paths, base)
     failed = write_archive(path, paths, output, index=index)
     if failed:
         ctx.exit(1, f"archive written, but {failed} paths could not be archived: {output}")

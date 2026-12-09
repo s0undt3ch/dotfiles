@@ -85,3 +85,7 @@ def test_kept(rel):
 )
 def test_other_history_files_are_secrets(rel):
     assert check(rel) is Verdict.SECRET
+
+
+def test_aws_is_dropped_wherever_it_is():
+    assert check("projects/x/.aws", is_dir=True) is Verdict.SKIP

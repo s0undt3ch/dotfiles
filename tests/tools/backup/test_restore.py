@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import io
+import os
 import tarfile
 
 import pytest
@@ -59,10 +60,11 @@ def test_refuses_to_restore_over_existing_files(home, chain):
     assert contents(home / "out/p") == {"edited": "mine"}
 
 
-def test_missing_link_extracts_nothing(home, chain):
+@pytest.mark.parametrize("which", [0, 2], ids=["from the full backup", "from the last update"])
+def test_missing_link_extracts_nothing(home, chain, which):
     chain[1].unlink()
     with pytest.raises(SystemExit) as exc:
-        restore(make_context(home), chain[2], home / "out")
+        restore(make_context(home), chain[which], home / "out")
     assert exc.value.code != 0
     assert not (home / "out").exists()
 
@@ -100,5 +102,70 @@ def test_crafted_archive_cannot_write_outside(tmp_path, attack):
         info = tarfile.TarInfo("../victim/pwned" if attack == "dot-dot" else "p/link/pwned")
         info.size = 1
         tar.addfile(info, io.BytesIO(b"x"))
-    assert extract([archive], tmp_path / "out") is False
+    assert extract([archive], tmp_path / "out", "p") is False
     assert not list((tmp_path / "victim").iterdir())
+
+
+def test_copying_archives_does_not_change_the_order(home, chain):
+    os.utime(chain[1], ns=(2**62, 2**62))
+    restore(make_context(home), chain[0], home / "out")
+    assert contents(home / "out/p")["edited"] == "three"
+
+
+def test_renamed_full_backup_still_finds_its_updates(home, chain):
+    renamed = chain[0].rename(chain[0].with_name("laptop.tar.zst"))
+    restore(make_context(home), renamed, home / "out")
+    assert contents(home / "out/p")["edited"] == "three"
+
+
+def test_damaged_backup_in_the_folder_stops_the_restore(home, chain):
+    (home / "Backups/toolr-bak-20000101-000000.tar.zst").write_bytes(b"truncated")
+    with pytest.raises(SystemExit) as exc:
+        restore(make_context(home), chain[0], home / "out")
+    assert exc.value.code != 0
+    assert not (home / "out").exists()
+
+
+@pytest.mark.parametrize("member", ["./.bashrc", "./p/up/.bashrc"])
+def test_archive_cannot_write_beside_the_restored_folder(tmp_path, member):
+    archive = tmp_path / "evil.tar.zst"
+    with tarfile.open(archive, "w:zst") as tar:
+        link = tarfile.TarInfo("./p/up")
+        link.type, link.linkname = tarfile.SYMTYPE, ".."
+        tar.addfile(link)
+        info = tarfile.TarInfo(member)
+        info.size = 1
+        tar.addfile(info, io.BytesIO(b"x"))
+    assert extract([archive], tmp_path / "out", "p") is False
+    assert not (tmp_path / "out/.bashrc").exists()
+
+
+def test_type_changes_and_read_only_dirs_restore(home):
+    p = home / "p"
+    (p / "dir-to-file").mkdir()
+    (p / "dir-to-file/x").write_text("x")
+    (p / "link-to-dir").symlink_to("same")
+    (p / "ro").mkdir()
+    (p / "ro/a").write_text("a")
+    (p / "ro").chmod(0o555)
+    full, update = home / "Backups/full.tar.zst", home / "Backups/update.tar.zst"
+    bak(make_context(home), p, output=full)
+    (p / "dir-to-file/x").unlink()
+    (p / "dir-to-file").rmdir()
+    (p / "dir-to-file").write_text("file now")
+    (p / "link-to-dir").unlink()
+    (p / "link-to-dir").mkdir()
+    (p / "link-to-dir/y").write_text("y")
+    (p / "ro").chmod(0o755)
+    (p / "ro/a").write_text("a2")
+    (p / "ro/b").write_text("b")
+    (p / "ro").chmod(0o555)
+    bak_update(make_context(home), full, output=update)
+    restore(make_context(home), full, home / "out")
+    out = home / "out/p"
+    assert (out / "dir-to-file").read_text() == "file now"
+    assert (out / "link-to-dir/y").read_text() == "y"
+    assert (out / "ro/a").read_text() == "a2" and (out / "ro/b").read_text() == "b"
+    assert (out / "ro").stat().st_mode & 0o777 == 0o555
+    for ro in (p / "ro", out / "ro"):
+        ro.chmod(0o755)

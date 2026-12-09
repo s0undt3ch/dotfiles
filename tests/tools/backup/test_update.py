@@ -56,7 +56,7 @@ def test_update_takes_the_source_from_the_backup(home, full):
     assert "./p/sub/edited" in names and "./p/added" in names
     assert "./p/same" not in names
     assert "p/same" in read_index(second)["files"]
-    assert read_index(second)["base"] == full.name
+    assert read_index(second)["base"] == read_index(full)["id"]
 
 
 def test_update_an_increment(home, full):
@@ -90,3 +90,35 @@ def test_refusals(home, full, case):
         bak_update(make_context(home), backup, output=home / "o.tar.zst")
     assert exc.value.code != 0
     assert not (home / "o.tar.zst").exists()
+
+
+def test_file_edited_during_an_update_is_caught_by_the_next(home, full, monkeypatch):
+    import tools.backup.cli as cli
+
+    (home / "p/added").write_text("new")
+    edited = []
+
+    def then_edit(real):
+        def wrapper(*args, **kwargs):
+            result = real(*args, **kwargs)
+            if not edited:
+                edited.append((home / "p/same").write_text("edited while packing"))
+            return result
+
+        return wrapper
+
+    with monkeypatch.context() as patch:
+        patch.setattr(cli, "build_index", then_edit(cli.build_index))
+        patch.setattr(cli, "changed_paths", then_edit(cli.changed_paths))
+        second = run(home, "20000102-000000", bak_update, full)
+    third = run(home, "20000103-000000", bak_update, second)
+    assert "./p/same" in listing(second) or "./p/same" in listing(third)
+
+
+@pytest.mark.parametrize("change", ["new empty dir", "chmod dir"])
+def test_directory_only_changes_are_backed_up(home, full, change):
+    if change == "chmod dir":
+        (home / "p/sub").chmod(0o700)
+    else:
+        (home / "p/empty").mkdir()
+    assert run(home, "20000102-000000", bak_update, full)

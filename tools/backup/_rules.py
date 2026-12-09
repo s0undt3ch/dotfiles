@@ -15,12 +15,12 @@ HOME_SKIP = frozenset(
     .local/share/uv .local/share/aube .local/share/aquaproj-aqua
     .local/share/nvim .local/share/llmtrim .local/share/cursor-agent
     .java-caller .embedded-postgres-go
-    .okta .kube .docker .snowflake .dbt .terraform.d .aws
+    .okta .kube .docker .snowflake .dbt .terraform.d
     """.split()
 )
 JUNK_DIRS = frozenset(
     """node_modules target .venv .terraform __pycache__
-    .mypy_cache .ruff_cache .pytest_cache""".split()
+    .mypy_cache .ruff_cache .pytest_cache .aws""".split()
 )
 DROPPED = (".env*", ".npmrc*", ".pypirc", ".vault-token", ".emulator_console_auth_token")
 BUILD_DIRS = frozenset({"build", "dist", "coverage"})
