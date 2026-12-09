@@ -24,7 +24,7 @@ def test_default_output_skips_secrets_without_tty(home, monkeypatch):
     monkeypatch.setattr("sys.stdin.isatty", lambda: False)
     bak(make_context(home), home / "p")
     (archive,) = (home / "Backups").iterdir()
-    assert re.fullmatch(r"toolr-bak-\d{8}-\d{6}\.tar\.(zst|gz)", archive.name)
+    assert re.fullmatch(r"toolr-bak-\d{8}-\d{6}\.tar\.zst", archive.name)
     assert "p/a" in listing(archive) and "k.pem" not in listing(archive)
 
 

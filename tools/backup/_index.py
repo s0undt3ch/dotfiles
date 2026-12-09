@@ -5,17 +5,13 @@ from __future__ import annotations
 import json
 import os
 import re
-import shutil
 import tarfile
 from collections.abc import Sequence
+from compression import zstd
 from pathlib import Path
 
-from toolr import current_context
-
 INDEX_NAME = "toolr-bak-index.json"
-# Not the `bash` on PATH: that may be a shim that needs the real HOME.
-BASH = "/bin/bash"
-ARCHIVE_NAME = re.compile(r"^toolr-bak-\d{8}-\d{6}\.tar\.(zst|gz)$")
+ARCHIVE_NAME = re.compile(r"^toolr-bak-\d{8}-\d{6}\.tar\.zst$")
 
 
 def _key(path: Path, root: Path) -> str:
@@ -63,27 +59,13 @@ def changed_paths(root: Path, paths: Sequence[Path], previous: dict) -> tuple[li
     return keep, count
 
 
-def _head(program: str, archive: Path, count: int) -> bytes:
-    """The first `count` decompressed bytes."""
-    result = current_context().run(
-        BASH, "-c", '"$1" -dc -- "$2" 2>/dev/null | head -c "$3"',
-        "bash", program, str(archive), str(count),
-        capture_output=True, stream_output=False, text=False,
-    )
-    return result.stdout.read()
-
-
 def read_index(archive: Path) -> dict | None:
     """Read the index, decompressing no further than the first entry."""
-    program = "gzip" if archive.suffix == ".gz" else "zstd"
-    if not shutil.which(program):
-        return None
-    header = _head(program, archive, tarfile.BLOCKSIZE)
     try:
-        member = tarfile.TarInfo.frombuf(header, tarfile.ENCODING, "surrogateescape")
-        if member.name != INDEX_NAME:
-            return None
-        end = tarfile.BLOCKSIZE + member.size
-        return json.loads(_head(program, archive, end)[tarfile.BLOCKSIZE : end])
-    except (tarfile.TarError, ValueError):
+        with tarfile.open(archive, "r|zst") as stream:
+            member = stream.next()
+            if member is None or member.name != INDEX_NAME:
+                return None
+            return json.load(stream.extractfile(member))
+    except (tarfile.TarError, zstd.ZstdError, EOFError, OSError, ValueError):
         return None

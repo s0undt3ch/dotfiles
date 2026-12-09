@@ -21,7 +21,7 @@ def find_chain(backup: Path) -> tuple[list[Path], str]:
     for directory in directories:
         if directory.is_dir():
             for path in directory.glob("*.tar.*"):
-                if path.suffix in (".zst", ".gz") and (index := read_index(path)):
+                if path.suffix == ".zst" and (index := read_index(path)):
                     indexes[path.name] = (path, index)
     index = read_index(backup)
     if not index:

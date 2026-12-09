@@ -9,7 +9,7 @@ from pathlib import Path
 from toolr import Context, command_group
 from toolr.types import AbsolutePath
 
-from tools.backup._archive import suffix, write_archive
+from tools.backup._archive import SUFFIX, write_archive
 from tools.backup._index import ARCHIVE_NAME, build_index, changed_paths, read_index
 from tools.backup._restore import extract, find_chain
 from tools.backup._selection import Selection, add_secrets, select
@@ -102,7 +102,7 @@ def _back_up(
     backups = home / "Backups"
     if output is None:
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-        output = backups / f"toolr-bak-{stamp}{suffix()}"
+        output = backups / f"toolr-bak-{stamp}{SUFFIX}"
     if output.exists():
         ctx.exit(1, f"refusing to overwrite: {output}")
 
