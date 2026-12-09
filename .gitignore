@@ -7,3 +7,5 @@ files/.config/mise/conf.d/dotfiles-tracking.toml
 # Written by `herdr-app check` into the mod folder.
 files/.config/herdr-app/mods/*/gpui-kit.d.ts
 files/.config/herdr-app/mods/*/jsconfig.json
+
+__pycache__/
