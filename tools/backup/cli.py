@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -82,9 +81,7 @@ def restore(ctx: Context, backup: AbsolutePath, destination: AbsolutePath) -> No
         ctx.exit(1, f"refusing to restore over: {target}")
     for archive in archives:
         ctx.info(f"extracting {archive.name}")
-    try:
-        extract(archives, destination)
-    except subprocess.CalledProcessError:
+    if not extract(archives, destination):
         ctx.exit(1, f"tar failed, restore is incomplete: {target}")
     ctx.info(f"restored {target}")
 

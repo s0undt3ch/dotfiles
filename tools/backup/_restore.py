@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-import subprocess
 from collections.abc import Sequence
 from pathlib import Path
+
+from toolr import current_context
 
 from tools.backup._index import INDEX_NAME, read_index
 
@@ -56,9 +57,12 @@ def _descends(indexes: dict, name: str, ancestor: str) -> bool:
     return False
 
 
-def extract(archives: Sequence[Path], destination: Path) -> None:
-    """Unpack each archive over the one before."""
+def extract(archives: Sequence[Path], destination: Path) -> bool:
+    """Unpack each archive over the one before. False if tar failed."""
     destination.mkdir(parents=True, exist_ok=True)
     for archive in archives:
         command = ["tar", "-x", "-p", "--acls", "--xattrs", "--exclude", INDEX_NAME]
-        subprocess.run([*command, "-f", str(archive), "-C", str(destination)], check=True)
+        result = current_context().run(*command, "-f", str(archive), "-C", str(destination))
+        if result.returncode != 0:
+            return False
+    return True

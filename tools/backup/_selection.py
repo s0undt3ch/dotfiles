@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import os
 import stat
-import subprocess
 import sys
 import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from toolr import current_context
 
 from tools.backup._rules import BUILD_DIRS, Verdict, classify
 
@@ -35,13 +36,13 @@ class Selection:
     secret_repos: dict[Path, Repo | None] = field(default_factory=dict, repr=False)
 
 
-def _git(cwd: Path, *args: str) -> subprocess.CompletedProcess[bytes]:
+def _git(cwd: Path, *args: str) -> tuple[int, bytes]:
     # fsmonitor is a program named by the repository's own config.
-    return subprocess.run(
-        ["git", "-c", "core.fsmonitor=false", "-C", str(cwd), *args],
-        capture_output=True,
-        check=False,
+    result = current_context().run(
+        "git", "-c", "core.fsmonitor=false", "-C", str(cwd), *args,
+        capture_output=True, stream_output=False, text=False,
     )
+    return result.returncode, result.stdout.read()
 
 
 def _normal(path: Path) -> Path:
@@ -52,10 +53,10 @@ def _normal(path: Path) -> Path:
 
 
 def _ls_files(cwd: Path, *args: str) -> set[Path] | None:
-    result = _git(cwd, "ls-files", "-z", *args)
-    if result.returncode != 0:
+    status, output = _git(cwd, "ls-files", "-z", *args)
+    if status != 0:
         return None
-    return {_normal(cwd / os.fsdecode(name)) for name in result.stdout.split(b"\0") if name}
+    return {_normal(cwd / os.fsdecode(name)) for name in output.split(b"\0") if name}
 
 
 def _parents(paths: set[Path], top: Path) -> set[Path]:
@@ -79,9 +80,9 @@ def _load_repo(top: Path) -> Repo | None:
 
 def _enclosing_repo(root: Path, selection: Selection) -> Repo | None:
     # A path the user names is backed up even if an outer repository ignores it.
-    if _git(root, "rev-parse", "--is-inside-work-tree").stdout.strip() != b"true":
+    if _git(root, "rev-parse", "--is-inside-work-tree")[1].strip() != b"true":
         return None
-    if _git(root, "check-ignore", "-q", ".").returncode == 0:
+    if _git(root, "check-ignore", "-q", ".")[0] == 0:
         return None
     repo = _load_repo(root)
     # A repository at `root` itself is reported by the walk.
