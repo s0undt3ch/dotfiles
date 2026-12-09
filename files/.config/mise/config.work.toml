@@ -6,3 +6,7 @@
 # llmtrim is a TLS-intercepting proxy; keep it off work machines.
 [settings]
   disable_tools = ["github:fkiene/llmtrim"]
+
+# The personal profile lives in ~/.claude-personal here; give it the same output style.
+[dotfiles]
+  "~/.claude-personal/settings.json/output-style" = { source = "~/projects/me/dotfiles/files/.claude/settings.output-style.merge.json", merge = true }
