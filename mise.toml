@@ -1,4 +1,7 @@
 [tools]
+  # Runs the commands in tools/.
+  "aqua:s0undt3ch/ToolR" = "0.37.1"
+
   prek = { version = "0.6.0", postinstall = "prek install && prek prepare-hooks" }
 
   # Tools run by the s0undt3ch/pre-commit-hooks hooks. These pins are the single
