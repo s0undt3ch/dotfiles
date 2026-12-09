@@ -10,8 +10,8 @@ from pathlib import Path
 from toolr import Context, command_group
 from toolr.types import AbsolutePath
 
-from tools._backup._archive import suffix, write_archive
-from tools._backup._selection import Selection, add_secrets, select
+from tools.backup._archive import suffix, write_archive
+from tools.backup._selection import Selection, add_secrets, select
 
 files = command_group("files", "File utilities", description="Commands that work on files.")
 
