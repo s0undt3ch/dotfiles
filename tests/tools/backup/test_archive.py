@@ -3,7 +3,7 @@ import subprocess
 
 import pytest
 
-from tools.backup.archive import suffix, write_archive
+from tools._backup._archive import suffix, write_archive
 
 
 def test_roundtrip_keeps_odd_names_and_modes(tmp_path):

@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from tools.backup.rules import BUILD_DIRS, Verdict, classify
+from tools._backup._rules import BUILD_DIRS, Verdict, classify
 
 
 @dataclass

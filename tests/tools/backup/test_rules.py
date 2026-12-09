@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.backup.rules import Verdict, classify
+from tools._backup._rules import Verdict, classify
 
 HOME = Path("/home/u")
 

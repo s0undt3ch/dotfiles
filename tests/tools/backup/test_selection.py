@@ -2,7 +2,7 @@ import os
 import subprocess
 from pathlib import Path
 
-from tools.backup.selection import add_secrets, select
+from tools._backup._selection import add_secrets, select
 
 
 def write(path: Path, text: str = "x") -> Path:
