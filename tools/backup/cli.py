@@ -15,7 +15,7 @@ from tools.backup._selection import Selection, add_secrets, select
 
 files = command_group("files", "File utilities", description="Commands that work on files.")
 
-ARCHIVE_NAME = re.compile(r"-\d{8}-\d{6}\.tar\.(zst|gz)$")
+ARCHIVE_NAME = re.compile(r"^toolr-bak-\d{8}-\d{6}\.tar\.(zst|gz)$")
 
 
 @files.command
@@ -43,8 +43,7 @@ def bak(
     backups = home / "Backups"
     if output is None:
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-        name = path.name.lstrip(".") or "root"
-        output = backups / f"{name}-{stamp}{suffix()}"
+        output = backups / f"toolr-bak-{stamp}{suffix()}"
     if output.exists():
         ctx.exit(1, f"refusing to overwrite: {output}")
 
