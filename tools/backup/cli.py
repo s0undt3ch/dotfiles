@@ -59,7 +59,7 @@ def bak_update(ctx: Context, backup: AbsolutePath, *, dry_run: bool = False) -> 
 
 
 @files.command
-def restore(ctx: Context, backup: AbsolutePath, destination: AbsolutePath) -> None:
+def restore(ctx: Context, backup: AbsolutePath, destination: WritableDirectoryPath) -> None:
     """Restore a backup, applying its updates in order.
 
     Given a full backup, every update built on it is applied. Given an update,
@@ -67,7 +67,7 @@ def restore(ctx: Context, backup: AbsolutePath, destination: AbsolutePath) -> No
 
     Args:
         backup: A full backup or one of its updates.
-        destination: Folder to restore into. It must not already hold what was backed up.
+        destination: Existing folder to restore into. It must not already hold what was backed up.
     """
     if not backup.is_file():
         ctx.exit(1, f"no such backup: {backup}")
