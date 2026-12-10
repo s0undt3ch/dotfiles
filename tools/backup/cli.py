@@ -40,21 +40,14 @@ def bak(
 
 
 @files.command
-def bak_update(
-    ctx: Context,
-    backup: AbsolutePath,
-    *,
-    output: WritableDirectoryPath | None = None,
-    dry_run: bool = False,
-) -> None:
+def bak_update(ctx: Context, backup: AbsolutePath, *, dry_run: bool = False) -> None:
     """Pack what is new or changed since an earlier backup.
 
-    The earlier backup says what was backed up. To restore, extract the full
-    backup and then each update in order. Deleted files are not removed.
+    The earlier backup says what was backed up. The update is written next to
+    it. Deleted files are not removed.
 
     Args:
         backup: The most recent backup or update to build on.
-        output: Existing folder to write the archive into. Defaults to ~/Backups.
         dry_run: Show what changed, and write nothing.
     """
     if not backup.is_file():
@@ -62,7 +55,7 @@ def bak_update(
     index = read_index(backup)
     if not index:
         ctx.exit(1, f"no index in {backup}")
-    _back_up(ctx, Path(index["source"]), output=output, dry_run=dry_run, previous=(backup, index))
+    _back_up(ctx, Path(index["source"]), output=backup.parent, dry_run=dry_run, previous=(backup, index))
 
 
 @files.command

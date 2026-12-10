@@ -87,9 +87,9 @@ def test_refusals(home, full, case):
     if case == "source gone":
         (home / "p").rename(home / "moved")
     with pytest.raises(SystemExit) as exc:
-        bak_update(make_context(home), backup, output=home / "o")
+        bak_update(make_context(home), backup)
     assert exc.value.code != 0
-    assert not (home / "o").exists()
+    assert list((home / "Backups").iterdir()) == [full]
 
 
 def test_file_edited_during_an_update_is_caught_by_the_next(home, full, monkeypatch):
@@ -122,3 +122,13 @@ def test_directory_only_changes_are_backed_up(home, full, change):
     else:
         (home / "p/empty").mkdir()
     assert run(home, "20000102-000000", bak_update, full)
+
+
+def test_update_is_written_next_to_the_backup_it_builds_on(home):
+    (home / "elsewhere").mkdir()
+    bak(make_context(home), home / "p", output=home / "elsewhere")
+    (full,) = (home / "elsewhere").iterdir()
+    (home / "p/added").write_text("new")
+    bak_update(make_context(home), full)
+    assert len(list((home / "elsewhere").iterdir())) == 2
+    assert not (home / "Backups").exists()

@@ -37,9 +37,13 @@ def chain(home):
 
 def written(command, target: Path, archive: Path) -> None:
     """Run a command, then give its archive the name the test wants."""
-    new = archive.parent.parent / "new"
-    command(make_context(archive.parent.parent), target, output=new)
-    (made,) = new.iterdir()
+    before = set(archive.parent.iterdir())
+    context = make_context(archive.parent.parent)
+    if command is bak:
+        bak(context, target, output=archive.parent)
+    else:
+        bak_update(context, target)
+    (made,) = set(archive.parent.iterdir()) - before
     made.rename(archive)
 
 
