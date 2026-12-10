@@ -26,13 +26,21 @@ def home(tmp_path, monkeypatch):
 def chain(home):
     """A full backup and two updates, named so that name order is not chain order."""
     full, first, second = (home / "Backups" / f"{n}.tar.zst" for n in ("zz-full", "mm-first", "aa-second"))
-    bak(make_context(home), home / "p", output=full)
+    written(bak, home / "p", full)
     (home / "p/edited").write_text("two")
     (home / "p/added").write_text("added")
-    bak_update(make_context(home), full, output=first)
+    written(bak_update, full, first)
     (home / "p/edited").write_text("three")
-    bak_update(make_context(home), first, output=second)
+    written(bak_update, first, second)
     return full, first, second
+
+
+def written(command, target: Path, archive: Path) -> None:
+    """Run a command, then give its archive the name the test wants."""
+    new = archive.parent.parent / "new"
+    command(make_context(archive.parent.parent), target, output=new)
+    (made,) = new.iterdir()
+    made.rename(archive)
 
 
 def contents(root: Path) -> dict[str, str]:
@@ -76,12 +84,12 @@ def test_symlinks_and_modes_survive_an_update(home):
     (home / "p/same").chmod(0o666)
     (home / "p/edited").chmod(0o444)
     full, update = home / "Backups/full.tar.zst", home / "Backups/update.tar.zst"
-    bak(make_context(home), home / "p", output=full)
+    written(bak, home / "p", full)
     (home / "p/was-link").unlink()
     (home / "p/was-link").write_text("now a file")
     (home / "p/edited").chmod(0o644)
     (home / "p/edited").write_text("two")
-    bak_update(make_context(home), full, output=update)
+    written(bak_update, full, update)
     restore(make_context(home), full, home / "out")
     assert (home / "out/p/link").readlink() == home / "outside"
     assert (home / "out/p/was-link").read_text() == "now a file"
@@ -149,7 +157,7 @@ def test_type_changes_and_read_only_dirs_restore(home):
     (p / "ro/a").write_text("a")
     (p / "ro").chmod(0o555)
     full, update = home / "Backups/full.tar.zst", home / "Backups/update.tar.zst"
-    bak(make_context(home), p, output=full)
+    written(bak, p, full)
     (p / "dir-to-file/x").unlink()
     (p / "dir-to-file").rmdir()
     (p / "dir-to-file").write_text("file now")
@@ -160,7 +168,7 @@ def test_type_changes_and_read_only_dirs_restore(home):
     (p / "ro/a").write_text("a2")
     (p / "ro/b").write_text("b")
     (p / "ro").chmod(0o555)
-    bak_update(make_context(home), full, output=update)
+    written(bak_update, full, update)
     restore(make_context(home), full, home / "out")
     out = home / "out/p"
     assert (out / "dir-to-file").read_text() == "file now"

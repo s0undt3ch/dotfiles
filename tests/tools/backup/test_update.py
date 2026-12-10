@@ -87,9 +87,9 @@ def test_refusals(home, full, case):
     if case == "source gone":
         (home / "p").rename(home / "moved")
     with pytest.raises(SystemExit) as exc:
-        bak_update(make_context(home), backup, output=home / "o.tar.zst")
+        bak_update(make_context(home), backup, output=home / "o")
     assert exc.value.code != 0
-    assert not (home / "o.tar.zst").exists()
+    assert not (home / "o").exists()
 
 
 def test_file_edited_during_an_update_is_caught_by_the_next(home, full, monkeypatch):

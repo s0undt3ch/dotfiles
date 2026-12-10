@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from toolr import Context, command_group
-from toolr.types import AbsolutePath
+from toolr.types import AbsolutePath, WritableDirectoryPath
 
 from tools.backup._archive import SUFFIX, write_archive
 from tools.backup._index import ARCHIVE_NAME, build_index, changed_paths, read_index
@@ -18,7 +18,13 @@ files = command_group("files", "File utilities", description="Commands that work
 
 
 @files.command
-def bak(ctx: Context, path: AbsolutePath, *, output: AbsolutePath | None = None, dry_run: bool = False) -> None:
+def bak(
+    ctx: Context,
+    path: AbsolutePath,
+    *,
+    output: WritableDirectoryPath | None = None,
+    dry_run: bool = False,
+) -> None:
     """Back up a file or directory to a compressed archive.
 
     Leaves out junk, build output, gitignored files and most credentials.
@@ -27,7 +33,7 @@ def bak(ctx: Context, path: AbsolutePath, *, output: AbsolutePath | None = None,
 
     Args:
         path: What to back up.
-        output: Archive to write. Defaults to a timestamped file in ~/Backups.
+        output: Existing folder to write the archive into. Defaults to ~/Backups.
         dry_run: Show what would be included, and write nothing.
     """
     _back_up(ctx, path, output=output, dry_run=dry_run)
@@ -38,7 +44,7 @@ def bak_update(
     ctx: Context,
     backup: AbsolutePath,
     *,
-    output: AbsolutePath | None = None,
+    output: WritableDirectoryPath | None = None,
     dry_run: bool = False,
 ) -> None:
     """Pack what is new or changed since an earlier backup.
@@ -48,7 +54,7 @@ def bak_update(
 
     Args:
         backup: The most recent backup or update to build on.
-        output: Archive to write. Defaults to a timestamped file in ~/Backups.
+        output: Existing folder to write the archive into. Defaults to ~/Backups.
         dry_run: Show what changed, and write nothing.
     """
     if not backup.is_file():
@@ -100,13 +106,9 @@ def _back_up(
         path = path.resolve()
     home = Path.home()
     backups = home / "Backups"
-    if output is None:
-        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-        output = backups / f"toolr-bak-{stamp}{SUFFIX}"
-    if output.exists():
-        ctx.exit(1, f"refusing to overwrite: {output}")
+    archive = _new_archive(output or backups)
 
-    selection = select(path, home=home, exclude=_excluded(path, output, backups))
+    selection = select(path, home=home, exclude=_excluded(path, archive, backups))
     _report(ctx, selection)
     if not dry_run and selection.secrets and sys.stdin.isatty():
         if ctx.prompt("Include these secrets?", expected_type=bool, default=False):
@@ -123,19 +125,28 @@ def _back_up(
         _preview(ctx, path, selection)
         return
 
-    output.parent.mkdir(parents=True, exist_ok=True)
-    failed = write_archive(path, paths, output, index=index)
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    failed = write_archive(path, paths, archive, index=index)
     if failed:
-        ctx.exit(1, f"archive written, but {failed} paths could not be archived: {output}")
-    ctx.info(f"wrote {output} ({_human(output.stat().st_size)})")
+        ctx.exit(1, f"archive written, but {failed} paths could not be archived: {archive}")
+    ctx.info(f"wrote {archive} ({_human(archive.stat().st_size)})")
 
 
-def _excluded(path: Path, output: Path, backups: Path) -> list[Path]:
-    excluded = [output]
+def _new_archive(directory: Path) -> Path:
+    when = datetime.now()
+    while True:
+        archive = directory / f"toolr-bak-{when:%Y%m%d-%H%M%S}{SUFFIX}"
+        if not (archive.exists() or archive.is_symlink()):
+            return archive
+        when += timedelta(seconds=1)
+
+
+def _excluded(path: Path, archive: Path, backups: Path) -> list[Path]:
+    excluded = [archive]
     if not path.is_relative_to(backups):
         excluded.append(backups)
-    if output.parent.is_dir():
-        excluded += [p for p in output.parent.iterdir() if ARCHIVE_NAME.search(p.name)]
+    if archive.parent.is_dir():
+        excluded += [p for p in archive.parent.iterdir() if ARCHIVE_NAME.search(p.name)]
     return excluded
 
 
