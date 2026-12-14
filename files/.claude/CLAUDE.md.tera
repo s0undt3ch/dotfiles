@@ -39,7 +39,7 @@ Before opening or editing a PR, run `git remote get-url origin`. If the owner is
 {% endif -%}
 ## Past sessions
 
-To recall earlier work (a decision, a fix, a command that worked), search past agent sessions with the `deja` MCP tools, or with `deja search "<words>" --limit 5` and then `deja show <id>` to read a hit. Do this before asking the user to repeat something.
+To recall earlier work (a decision, a fix, a command that worked), use the `deja` MCP tool: mode `recall` to search past agent sessions, then mode `context` to read a hit. If the tool isn't available, run `deja recall "<words>"` and `deja show <id>`. Do this before asking the user to repeat something.
 
 ## Git staging
 
