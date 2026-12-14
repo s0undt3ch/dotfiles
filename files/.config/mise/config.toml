@@ -4,29 +4,29 @@
 
 [tools]
   "github:abhinav/git-spice" = "0.33.0"
-  usage                      = "7.5.0"
+  usage                      = "7.6.0"
 
-  python                   = "3.15.2"
-  uv                       = "0.13.13"
-  github-cli               = "2.106.1"
+  python                   = "3.15.3"
+  uv                       = "0.13.15"
+  github-cli               = "2.107.0"
   aqua                     = "2.66.1"
-  semgrep                  = "1.188.0"
+  semgrep                  = "1.189.0"
   "aqua:s0undt3ch/ToolR"   = "0.37.1"
   "aqua:redhat-et/ripwire" = "0.7.1"
   bun                      = "1.4.5"
   "aqua:quarylabs/sqruff"  = "0.44.0"
   jq                       = "1.8.2"
   "aqua:orhun/git-cliff"   = "2.14.2"
-  atuin                    = "18.26.0"
+  atuin                    = "18.28.0"
 
-  node                         = "26.14.0"
+  node                         = "26.15.0"
   "aqua:quarto-dev/quarto-cli" = "1.11.9"
   herdr                        = "0.9.5"
-  vale                         = "3.30.0"
+  vale                         = "3.31.0"
 
   # Renderers for my herdr-md fork: mermaid diagrams and LaTeX maths to SVG.
   # merman ships cli, lsp and sdk tarballs per platform; matching keeps the cli.
-  "github:Latias94/merman[matching=merman-cli]" = "0.12.1"
+  "github:Latias94/merman[matching=merman-cli]" = "0.12.4"
   "github:erweixin/RaTeX"                       = "0.1.16" # render-svg, KaTeX fonts built in
 
   # llmtrim CLI, required by the llmtrim-herdr plugin (herdr-lazy plugins.list).
