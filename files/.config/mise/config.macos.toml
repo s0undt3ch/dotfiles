@@ -25,7 +25,7 @@
   "github:pamburus/hl"         = "0.36.7"
   kubeconform                  = "0.8.0"
   "github:grafana/mcp-grafana" = "2.7.0"
-  prettier                     = "3.10.3"
+  prettier                     = "3.10.2"
   "npm:sql-formatter"          = "15.10.0"
   terraform                    = "1.17.3"
   terraform-docs               = "0.25.1"
