@@ -10,11 +10,20 @@
     "OLLAMA_URL": "http://localhost:11434",
     "CLAUDE_CODE_ENABLE_FUNCTION_HOOKS": "1",
 {% endif %}
+    "DEJA_OFFLINE": "1",
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
   },
   "hooks": {
     "UserPromptSubmit": [
-{% if not vars.work | default(value=false) %}
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "deja hook-prompt",
+            "timeout": 10
+          }
+        ]
+      }{% if not vars.work | default(value=false) %},
       {
         "hooks": [
           {
@@ -23,8 +32,7 @@
             "timeout": 10
           }
         ]
-      }
-{% endif %}
+      }{% endif %}
     ],
     "SessionStart": [
       {
@@ -42,6 +50,15 @@
           {
             "type": "command",
             "command": "bash '{{ env.HOME }}/.claude/hooks/herdr-agent-state.sh' session",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "deja hook-context",
             "timeout": 10
           }
         ]
@@ -76,6 +93,18 @@
           {
             "type": "command",
             "command": "bash {% if os() == "macos" %}{{ env.HOME }}/projects/3rd-party/ripwire/hooks/ripwire-nudge.sh{% else %}/usr/share/ripwire/hooks/ripwire-nudge.sh{% endif %}"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "manual|auto",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "deja hook-precompact",
+            "timeout": 10
           }
         ]
       }

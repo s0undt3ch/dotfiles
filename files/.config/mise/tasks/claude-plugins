@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Register the mi-claude Claude Code plugin"
+#MISE description="Register the mi-claude Claude Code plugin and the deja MCP server"
 set -euo pipefail
 
 # `claude plugin marketplace add` and `claude plugin install` are both
@@ -8,6 +8,15 @@ set -euo pipefail
 if ! command -v claude >/dev/null 2>&1; then
 	echo "claude not installed; skipping plugin marketplace setup."
 	exit 0
+fi
+
+# User-scope servers live in ~/.claude.json beside app state, so add it here
+# rather than templating that file.
+if claude mcp get deja >/dev/null 2>&1; then
+	echo "deja MCP server already configured."
+else
+	echo "==> Adding the deja MCP server (user scope)"
+	claude mcp add --scope user deja -- deja mcp
 fi
 
 mi_claude_dir="${HOME}/projects/me/mi-claude"
