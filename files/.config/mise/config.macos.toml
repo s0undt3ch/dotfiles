@@ -2,7 +2,6 @@
 
 [tools]
   "github:fkiene/llmtrim" = "0.13.9"
-  "github:qdrant/qdrant"  = "1.20.3"
 
   # Work-only (Paddle).
   aws = { version = "2.43.3", symlink_bins = "true" }
@@ -112,40 +111,21 @@
   "brew-cask:session-manager-plugin"         = {}
   "brew-cask:zed"                            = {}
 
-# mempalace services. Programs go through mise shims, so a tool bump needs only
-# a restart (tasks/restart-mempalace), not a plist change.
-[bootstrap.macos.launchd.agents.qdrant]
-  program           = "~/.local/share/mise/shims/qdrant"
-  args              = ["--config-path", "{{ config_root }}/.config/qdrant/config.yaml"]
-  working_directory = "~/.local/share/qdrant"
-  run_at_load       = true
-  keep_alive        = true
-  throttle_interval = 10
-  stdout_path       = "~/Library/Logs/qdrant.log"
-  stderr_path       = "~/Library/Logs/qdrant.log"
-
-[bootstrap.macos.launchd.agents.mempalace-hub]
-  program           = "~/.local/share/mise/shims/mempalace"
-  args              = ["serve"]
+# Keeps deja's index current, so sessions get in before Claude Code's
+# 365-day cleanup deletes them, even if nothing searches for a while.
+[bootstrap.macos.launchd.agents.deja-index]
+  program           = "~/.local/share/mise/shims/deja"
+  args              = ["index", "--quiet"]
   working_directory = "~"
   run_at_load       = true
-  keep_alive        = true
-  throttle_interval = 30
-  stdout_path       = "~/Library/Logs/mempalace-hub.log"
-  stderr_path       = "~/Library/Logs/mempalace-hub.log"
+  start_interval    = 3600
+  process_type      = "Background"
+  nice              = 10
+  stdout_path       = "~/Library/Logs/deja-index.log"
+  stderr_path       = "~/Library/Logs/deja-index.log"
 
-[bootstrap.macos.launchd.agents.mempalace-wings]
-  program                 = "/usr/bin/caffeinate"
-  args                    = ["-s", "{{ config_root }}/.local/bin/mempalace-wings"]
-  working_directory       = "~"
-  start_calendar_interval = { hour = 3, minute = 0 }
-  stdout_path             = "~/Library/Logs/mempalace-wings.log"
-  stderr_path             = "~/Library/Logs/mempalace-wings.log"
-
-  [bootstrap.macos.launchd.agents.mempalace-wings.environment]
-    PATH                     = "/usr/bin:/bin:/usr/sbin:/sbin"
-    MEMPALACE_SYNC_APPLY     = "0"
-    MEMPALACE_MAINTAIN_MODEL = "{{ vars.mempalace_llm_model }}"
+  [bootstrap.macos.launchd.agents.deja-index.environment]
+    DEJA_OFFLINE = "1"
 
 # Quiet hours.
 [bootstrap.macos.launchd.agents.mute-at-2100]
@@ -162,4 +142,4 @@
 
 [tasks.bootstrap-platform]
   description = "macOS-only post-install setup"
-  run         = [{ task = "brew-tap-casks" }, { task = "nook-streamdeck" }, { task = "mempalace-wake" }]
+  run         = [{ task = "brew-tap-casks" }, { task = "nook-streamdeck" }]

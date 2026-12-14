@@ -34,8 +34,8 @@ macOS is supported via per-OS config files and Tera templates. Edits go to the
 - Never write `"latest"` in any mise file. Resolve the real version with
   `mise latest <tool>` (e.g. `mise latest node`, `mise latest "aqua:quarylabs/sqruff"`)
   and pin that exact string.
-- llmtrim and qdrant appear once per platform file (different asset picks).
-  Bump every copy to the same version.
+- llmtrim appears once per platform file (different asset picks). Bump every
+  copy to the same version.
 - Then **ask** whether to run `mise install`. Don't run it unprompted.
 
 ## mise layout
@@ -69,8 +69,7 @@ macOS is supported via per-OS config files and Tera templates. Edits go to the
 - Nothing is tracked or autosaved: `history.enabled = false`; never use
   `mode = "track"`, `mise dot track` or the `history-watch` service.
 - Services are mise launchd agents / systemd units named `dev.mise.<name>`.
-  The root `com.pedro.mempalace-wake` wake job (LaunchDaemon on macOS, system
-  timer on Linux) stays a task (mise does user agents only).
+  Deleting an entry leaves the service installed: set `state = "absent"`.
 
 ## Packages (declarative, don't install ad-hoc)
 

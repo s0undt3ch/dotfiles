@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Register the mempalace and mi-claude Claude Code plugins"
+#MISE description="Register the mi-claude Claude Code plugin"
 set -euo pipefail
 
 # `claude plugin marketplace add` and `claude plugin install` are both
@@ -9,10 +9,6 @@ if ! command -v claude >/dev/null 2>&1; then
 	echo "claude not installed; skipping plugin marketplace setup."
 	exit 0
 fi
-
-echo "==> Ensuring mempalace marketplace/plugin are configured"
-claude plugin marketplace add MemPalace/mempalace
-claude plugin install mempalace@mempalace
 
 mi_claude_dir="${HOME}/projects/me/mi-claude"
 if [ -d "${mi_claude_dir}" ]; then

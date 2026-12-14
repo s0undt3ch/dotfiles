@@ -9,7 +9,6 @@ from pathlib import Path
 HOME_SKIP = frozenset(
     """
     Library Applications Music Movies Desktop .Trash
-    .mempalace .local/share/qdrant
     .ollama .android .rustup .pyenv .local/share/mise
     .cache .npm .cargo go .go .uv .bun
     .local/share/uv .local/share/aube .local/share/aquaproj-aqua

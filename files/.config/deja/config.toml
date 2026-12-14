@@ -1,0 +1,12 @@
+# deja-vu user config. deja reads it at run time, so the CLI, hooks and the
+# deja-index service all see the same settings.
+
+[index]
+  # Outside ~/.cache: once Claude Code deletes a transcript, this index holds
+  # the only copy, so it must not be treated as disposable.
+  dir = "~/.local/share/deja/index.db"
+
+[embed]
+  # Keyword search only. Never point url at a remote endpoint: work
+  # transcripts must not leave the laptop.
+  off = true

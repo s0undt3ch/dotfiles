@@ -4,9 +4,7 @@
 
 [tools]
   "github:abhinav/git-spice" = "0.33.0"
-  # onnxruntime (via chromadb) has no cp315 wheel yet.
-  "pipx:mempalace" = { version = "3.12.0", uvx_args = "--python 3.14" }
-  usage            = "7.5.0"
+  usage                      = "7.5.0"
 
   python                   = "3.15.2"
   uv                       = "0.13.13"
@@ -37,9 +35,7 @@
   # gnu "tray" GUI build); pin matching=musl so ubi/github doesn't grab the tray one.
   "github:fkiene/llmtrim[matching=musl]" = "0.13.9"
 
-  # MemPalace vector store, run as a user service (qdrant launchd/systemd unit).
-  # Linux x86_64 ships gnu and musl tarballs; pin gnu so the pick is stable.
-  "github:qdrant/qdrant[matching=linux-gnu]" = "1.20.3"
+  "aqua:vshulcz/deja-vu" = "0.25.6"
 
 [settings]
   python.uv_venv_auto                 = true
@@ -56,43 +52,8 @@
 
 [env]
   _.file = [{ path = "~/.env" }, { path = "~/.env.secrets", redact = true }]
-
-[vars]
-  mempalace_llm_model = "qwen3:8b"
-
-# A TOML task, not a file task, so `run` can read vars.mempalace_llm_model.
-[tasks.ollama-pull]
-  description = "Pull the Ollama model mempalace-maintain uses"
-  sources = ["{{env.HOME}}/.config/mise/config.toml"]
-  shell = "bash -c"
-  run = '''
-set -euo pipefail
-model="{{ vars.mempalace_llm_model }}"
-
-if ! command -v ollama >/dev/null 2>&1; then
-    echo "ollama not installed; skipping pull of ${model}."
-    exit 0
-fi
-if [ "$(uname)" = "Darwin" ]; then
-    brew services start ollama >/dev/null
-fi
-
-for _ in $(seq 1 40); do
-    curl -fsS http://127.0.0.1:11434/api/tags >/dev/null 2>&1 && break
-    sleep 0.25
-done
-if ! curl -fsS http://127.0.0.1:11434/api/tags >/dev/null 2>&1; then
-    echo "ollama is not answering on 127.0.0.1:11434; skipping pull of ${model}."
-    exit 0
-fi
-
-if ollama list | awk 'NR > 1 { print $1 }' | grep -qxF -e "${model}" -e "${model}:latest"; then
-    echo "ollama already has ${model}."
-else
-    echo "==> ollama pull ${model}"
-    ollama pull "${model}"
-fi
-'''
+  # No daily GitHub release check; deja's config.toml has no key for it.
+  DEJA_OFFLINE = "1"
 
 # Run by `mise bootstrap` after tools are installed. One after another: the
 # sudo-needing tasks go last so a missing terminal can't stop the rest.
@@ -103,8 +64,5 @@ fi
     { task = "claude-plugins" },
     { task = "herdr-sync" },
     { task = "llmtrim-autostart" },
-    { task = "ollama-pull" },
-    { task = "ollama-pull-gemma" },
-    { task = "restart-mempalace" },
     { task = "bootstrap-platform" },
   ]

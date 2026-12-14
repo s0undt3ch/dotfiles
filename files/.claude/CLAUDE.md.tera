@@ -37,6 +37,10 @@ Before opening or editing a PR, run `git remote get-url origin`. If the owner is
 - Never write "paddle", Paddle repo names or Paddle email addresses in the title or body.
 
 {% endif -%}
+## Past sessions
+
+To recall earlier work (a decision, a fix, a command that worked), search past agent sessions with `deja search "<words>" --limit 5`, then read a hit with `deja show <id>`. Do this before asking the user to repeat something.
+
 ## Git staging
 
 Be intentional. Stage each file by name. Never run `git add -A`, `git add .` or `git commit -a`.

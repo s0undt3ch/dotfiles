@@ -203,43 +203,37 @@
   "pacman:nmap"            = {}
   "pacman:wdiff"           = {}
 
-# mempalace services. Programs go through mise shims, so a tool bump needs only
-# a restart (tasks/restart-mempalace), not a unit change.
-[bootstrap.linux.systemd.units.qdrant]
-  description       = "Qdrant vector store for MemPalace"
-  working_directory = "~/.local/share/qdrant"
-  exec_start        = "~/.local/share/mise/shims/qdrant --config-path {{ config_root }}/.config/qdrant/config.yaml"
-  restart           = "always"
-  restart_sec       = "10"
-
-[bootstrap.linux.systemd.units.mempalace-hub]
-  description       = "MemPalace hub (loopback MCP server shared by every session)"
-  wants             = ["dev.mise.qdrant.service"]
-  after             = ["dev.mise.qdrant.service"]
-  working_directory = "~"
-  exec_start        = "~/.local/share/mise/shims/mempalace serve"
-  restart           = "always"
-  restart_sec       = "30"
-
-# Started only by the timer below.
-[bootstrap.linux.systemd.units.mempalace-wings]
-  description       = "Mine project dirs and Claude transcripts into MemPalace, weekly sync dry-run"
+# Keeps deja's index current, so sessions get in before Claude Code's
+# 365-day cleanup deletes them, even if nothing searches for a while.
+[bootstrap.linux.systemd.units.deja-index]
+  description       = "Read new agent sessions into the deja index"
   type              = "oneshot"
   working_directory = "~"
-  exec_start        = "~/.local/bin/mempalace-wings"
+  exec_start        = "~/.local/share/mise/shims/deja index --quiet"
   wanted_by         = []
   start             = false
 
-  [bootstrap.linux.systemd.units.mempalace-wings.environment]
-    MEMPALACE_SYNC_APPLY     = "0"
-    MEMPALACE_MAINTAIN_MODEL = "{{ vars.mempalace_llm_model }}"
+  [bootstrap.linux.systemd.units.deja-index.environment]
+    DEJA_OFFLINE = "1"
+
+[bootstrap.linux.systemd.units.deja-index-hourly]
+  on_boot_sec        = "5min"
+  on_unit_active_sec = "1h"
+  unit               = "deja-index"
+
+# Retired MemPalace services; absent stops them and deletes their units.
+[bootstrap.linux.systemd.units.qdrant]
+  state = "absent"
+
+[bootstrap.linux.systemd.units.mempalace-hub]
+  state = "absent"
+
+[bootstrap.linux.systemd.units.mempalace-wings]
+  state = "absent"
 
 [bootstrap.linux.systemd.units.mempalace-wings-timer]
-  description = "Daily MemPalace wings mine"
-  on_calendar = "*-*-* 03:00:00"
-  persistent  = true
-  unit        = "mempalace-wings"
+  state = "absent"
 
 [tasks.bootstrap-platform]
   description = "Linux-only post-install setup"
-  run         = [{ task = "nvidia-sleep" }, { task = "nm-wifi-powersave" }, { task = "mempalace-wake" }]
+  run         = [{ task = "nvidia-sleep" }, { task = "nm-wifi-powersave" }]

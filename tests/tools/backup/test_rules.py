@@ -15,7 +15,6 @@ def check(rel: str, is_dir: bool = False) -> Verdict:
     "rel",
     [
         "Library", "Applications", "Music", "Movies", "Desktop", ".Trash",
-        ".mempalace", ".local/share/qdrant",
         ".ollama", ".android", ".rustup", ".pyenv", ".local/share/mise",
         ".cache", ".npm", ".cargo", "go", ".go", ".uv", ".bun",
         ".local/share/uv", ".local/share/aube", ".local/share/aquaproj-aqua",
@@ -26,6 +25,11 @@ def check(rel: str, is_dir: bool = False) -> Verdict:
 )
 def test_home_dirs_skipped(rel):
     assert check(rel, is_dir=True) is Verdict.SKIP
+
+
+def test_deja_index_is_kept():
+    # The only copy of sessions Claude Code has already deleted.
+    assert check(".local/share/deja/index.db", is_dir=True) is Verdict.KEEP
 
 
 def test_keynote_decks_are_kept():
