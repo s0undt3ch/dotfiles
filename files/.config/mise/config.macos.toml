@@ -100,7 +100,7 @@
   "brew-cask:ghostty"                        = {}
   "brew-cask:gimp"                           = {}
   "brew-cask:herdr-app"                      = {}
-  "brew-cask:logitech-options"               = {}
+  "brew-cask:logi-options+"                  = {}
   "brew-cask:maccy"                          = {}
   "brew-cask:mitmproxy"                      = {}
   "brew-cask:naps2"                          = {}
