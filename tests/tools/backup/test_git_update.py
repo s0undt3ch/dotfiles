@@ -75,6 +75,17 @@ def test_fast_forwards_checked_out_main(remote, root, clone):
     assert git(clone, "tag") == "v1"
 
 
+def test_a_moved_tag_does_not_block_the_update(remote, root, clone):
+    git(remote, "tag", "nightly")
+    update(root)
+    old = head(clone, "nightly")
+    new = commit(remote, "second")
+    git(remote, "tag", "-f", "nightly")
+    assert "tags not all fetched" in update(root).stderr
+    assert head(clone) == new
+    assert head(clone, "nightly") == old
+
+
 def test_fast_forwards_main_that_is_not_checked_out(remote, root, clone):
     git(clone, "switch", "-c", "feature")
     new = commit(remote, "second")

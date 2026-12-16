@@ -68,10 +68,14 @@ def _update(ctx: Context, repo: Path) -> bool:
     if remote is None:
         ctx.info(f"{repo}: skipped, no upstream or origin")
         return True
-    ok, output = _git(ctx, repo, "fetch", "--tags", remote)
+    ok, output = _git(ctx, repo, "fetch", "--no-tags", remote)
     if not ok:
         ctx.error(f"{repo}: fetch failed\n{output}")
         return False
+    # A tag moved on the remote fails this fetch, and must not hold the branch back.
+    ok, output = _git(ctx, repo, "fetch", "--tags", remote)
+    if not ok:
+        ctx.warn(f"{repo}: tags not all fetched\n{output}")
     ctx.info(f"{repo}: {_fast_forward(ctx, repo, remote)}")
     return True
 
