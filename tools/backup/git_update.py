@@ -10,6 +10,10 @@ from toolr import Context, command
 from toolr.types import DirectoryPath
 from toolr.utils.command import CommandTimeoutError
 
+from tools.backup._rules import JUNK_DIRS
+
+SKIPPED_DIRS = JUNK_DIRS | {".cache", ".nox", ".tox", "venv"}
+
 
 @command(group="files")
 def git_update(ctx: Context, path: DirectoryPath) -> None:
@@ -45,11 +49,10 @@ def _repositories(ctx: Context, path: Path) -> Iterator[Path]:
     seen = set()
     unreadable = lambda error: ctx.warn(f"could not read: {error.filename}")
     for directory, subdirectories, files in os.walk(path, onerror=unreadable):
-        subdirectories.sort()
-        if ".git" not in subdirectories and ".git" not in files:
+        is_repo = ".git" in subdirectories or ".git" in files
+        subdirectories[:] = sorted(set(subdirectories) - SKIPPED_DIRS - {".git"})
+        if not is_repo:
             continue
-        if ".git" in subdirectories:
-            subdirectories.remove(".git")
         repo = Path(directory)
         ok, common = _git(ctx, repo, "rev-parse", "--path-format=absolute", "--git-common-dir")
         key = common if ok else directory

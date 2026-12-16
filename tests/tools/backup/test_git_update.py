@@ -151,3 +151,9 @@ def test_worktrees_are_updated_once(remote, root, clone):
     git(clone, "worktree", "add", "-b", "feature", str(root / "worktree"))
     commit(remote, "second")
     assert update(root).stderr.count("fast-forwarded") == 1
+
+
+@pytest.mark.parametrize("junk", ["node_modules", ".venv", "__pycache__", "venv"])
+def test_does_not_look_inside_junk_directories(remote, root, junk):
+    git(root, "clone", str(remote), str(root / "project" / junk / "clone"))
+    assert not update(root).stderr
