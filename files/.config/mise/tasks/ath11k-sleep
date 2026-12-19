@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+#MISE description="Install the system-sleep hook that reloads ath11k_pci around suspend and hibernate"
+#MISE interactive=true
+#MISE sources=["{{env.HOME}}/.config/mise/tasks/ath11k-sleep"]
+set -euo pipefail
+
+# ThinkPad P16s/P16v hang on resume unless ath11k_pci is unloaded first.
+# https://wiki.archlinux.org/title/Lenovo_ThinkPad_P16s_(AMD)_Gen_2
+
+[ "$(uname)" = "Linux" ] || exit 0
+
+if [ ! -d /sys/module/ath11k_pci ]; then
+	echo "ath11k_pci not loaded; skipping."
+	exit 0
+fi
+
+if ! sudo -n true 2>/dev/null && [ ! -t 0 ]; then
+	echo "ath11k-sleep: no passwordless sudo and not interactive; skipping."
+	echo "Run 'mise run ath11k-sleep' from a terminal."
+	exit 1
+fi
+
+DEST=/usr/lib/systemd/system-sleep/ath11k_pci
+
+echo "==> Installing system-sleep hook: reload ath11k_pci around sleep"
+
+sudo tee "$DEST" >/dev/null <<'HOOK'
+#!/bin/sh
+
+start_nm() {
+	systemctl is-enabled NetworkManager.service && systemctl start NetworkManager.service
+}
+
+start_systemd_networkd() {
+	systemctl is-enabled systemd-networkd.socket && systemctl start systemd-networkd.socket
+	systemctl is-enabled systemd-networkd.service && systemctl start systemd-networkd.service
+}
+
+case $1 in
+	pre) /usr/bin/systemctl stop NetworkManager.service systemd-networkd.service systemd-networkd.socket; /usr/bin/modprobe -r ath11k_pci ;;
+	post) start_nm; start_systemd_networkd; /usr/bin/modprobe ath11k_pci || exit 0 ;;
+esac
+HOOK
+
+sudo chmod 755 "$DEST"
