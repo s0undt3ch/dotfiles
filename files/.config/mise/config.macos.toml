@@ -4,7 +4,7 @@
   "github:fkiene/llmtrim" = "0.13.9"
 
   # Work-only (Paddle).
-  aws = { version = "2.43.7", symlink_bins = "true" }
+  aws = { version = "2.44.5", symlink_bins = "true" }
   # pydantic-core has no 3.15 wheel yet. --managed-python skips Homebrew's
   # OpenSSL 4 build, which lacks the ssl.PROTOCOL_TLSv1 the connector needs.
   "pipx:snowflake-cli"    = { version = "3.36.0", uvx_args = "--python 3.14 --managed-python" }
@@ -19,13 +19,13 @@
   git-filter-repo              = "2.47.0"
   git-lfs                      = "3.8.1"
   gum                          = "2.0.2"
-  hadolint                     = "2.16.1"
+  hadolint                     = "2.17.0"
   helm                         = "4.3.3"
   helm-ls                      = "0.5.5"
-  "github:pamburus/hl"         = "0.36.7"
+  "github:pamburus/hl"         = "0.36.8"
   kubeconform                  = "0.8.0"
-  "github:grafana/mcp-grafana" = "2.7.0"
-  "npm:sql-formatter"          = "15.10.0"
+  "github:grafana/mcp-grafana" = "2.10.0"
+  "npm:sql-formatter"          = "15.10.1"
   terraform                    = "1.17.3"
   terraform-docs               = "0.25.1"
   vault                        = "2.2.2"
