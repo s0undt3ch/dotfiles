@@ -14,12 +14,8 @@ from toolr import current_context
 from tools.backup._index import ARCHIVE_NAME, INDEX_NAME, read_index
 
 
-def find_chain(backup: Path) -> tuple[list[Path], str]:
-    """Archives to extract, full backup first, and the path they were made from.
-
-    A full backup brings in every update built on it. An update stops there.
-    Raises ValueError if any link is missing or cannot be read.
-    """
+def _archives_near(backup: Path) -> tuple[dict, dict[str, tuple[Path, dict]]]:
+    """The index of `backup`, and every archive by id from its folder and ~/Backups."""
     index = read_index(backup)
     if not index:
         raise ValueError(f"no index in {backup}")
@@ -31,6 +27,38 @@ def find_chain(backup: Path) -> tuple[list[Path], str]:
                 found.setdefault(other["id"], (path, other))
             elif ARCHIVE_NAME.match(path.name):
                 raise ValueError(f"cannot read {path}; move it away if it is not part of this backup")
+    return index, found
+
+
+def find_family(backup: Path) -> list[tuple[Path, dict]]:
+    """Every restorable archive that shares a full backup with this one, oldest first.
+
+    Unlike a chain, this keeps updates that branch from the same base.
+    """
+    index, found = _archives_near(backup)
+
+    def restorable(step: dict) -> bool:
+        while step["base"] is not None:
+            if step["base"] not in found:
+                return False
+            step = found[step["base"]][1]
+        return True
+
+    family = [
+        (path, other)
+        for path, other in found.values()
+        if other["full"] == index["full"] and other["source"] == index["source"] and restorable(other)
+    ]
+    return sorted(family, key=lambda entry: entry[1]["created"])
+
+
+def find_chain(backup: Path) -> tuple[list[Path], str]:
+    """Archives to extract, full backup first, and the path they were made from.
+
+    A full backup brings in every update built on it. An update stops there.
+    Raises ValueError if any link is missing or cannot be read.
+    """
+    index, found = _archives_near(backup)
 
     tip = index
     if index["base"] is None:

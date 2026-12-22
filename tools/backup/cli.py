@@ -13,6 +13,7 @@ from tools.backup._archive import SUFFIX, write_archive
 from tools.backup._index import ARCHIVE_NAME, build_index, changed_paths, read_index
 from tools.backup._restore import extract, find_chain
 from tools.backup._selection import Selection, add_secrets, select
+from tools.backup._size import human
 
 files = command_group("files", "File utilities", description="Commands that work on files.")
 
@@ -122,7 +123,7 @@ def _back_up(
     failed = write_archive(path, paths, archive, index=index)
     if failed:
         ctx.exit(1, f"archive written, but {failed} paths could not be archived: {archive}")
-    ctx.info(f"wrote {archive} ({_human(archive.stat().st_size)})")
+    ctx.info(f"wrote {archive} ({human(archive.stat().st_size)})")
 
 
 def _new_archive(directory: Path) -> Path:
@@ -157,15 +158,7 @@ def _report(ctx: Context, selection: Selection) -> None:
 
 
 def _preview(ctx: Context, path: Path, selection: Selection) -> None:
-    ctx.info(f"{len(selection.paths)} entries, {_human(selection.size)} before compression")
+    ctx.info(f"{len(selection.paths)} entries, {human(selection.size)} before compression")
     for entry in selection.paths:
         if entry.parent == path:
             ctx.info(f"  {entry.name}")
-
-
-def _human(size: float) -> str:
-    for unit in ("B", "KiB", "MiB"):
-        if size < 1024:
-            return f"{size:.0f} {unit}"
-        size /= 1024
-    return f"{size:.1f} GiB"
