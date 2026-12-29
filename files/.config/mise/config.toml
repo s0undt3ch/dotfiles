@@ -4,15 +4,15 @@
 
 [tools]
   "github:abhinav/git-spice" = "0.33.0"
-  usage                      = "7.7.0"
+  usage                      = "7.8.0"
 
   python                   = "3.15.3"
   uv                       = "0.14.0"
   github-cli               = "2.108.0"
-  aqua                     = "2.66.6"
+  aqua                     = "2.66.7"
   semgrep                  = "1.190.0"
   "aqua:s0undt3ch/ToolR"   = "0.37.1"
-  "aqua:redhat-et/ripwire" = "0.7.2"
+  "aqua:redhat-et/ripwire" = "0.7.3"
   bun                      = "1.5.0"
   "aqua:quarylabs/sqruff"  = "0.45.0"
   jq                       = "1.8.2"
@@ -20,13 +20,13 @@
   atuin                    = "18.29.0"
 
   node                         = "26.15.1"
-  "aqua:quarto-dev/quarto-cli" = "1.11.9"
+  "aqua:quarto-dev/quarto-cli" = "1.11.10"
   herdr                        = "0.9.5"
-  vale                         = "3.32.0"
+  vale                         = "3.33.2"
 
   # Renderers for my herdr-md fork: mermaid diagrams and LaTeX maths to SVG.
   # merman ships cli, lsp and sdk tarballs per platform; matching keeps the cli.
-  "github:Latias94/merman[matching=merman-cli]" = "0.13.1"
+  "github:Latias94/merman[matching=merman-cli]" = "0.14.0"
   "github:erweixin/RaTeX"                       = "0.1.16" # render-svg, KaTeX fonts built in
 
   # llmtrim CLI, required by the llmtrim-herdr plugin (herdr-lazy plugins.list).
@@ -35,7 +35,7 @@
   # gnu "tray" GUI build); pin matching=musl so ubi/github doesn't grab the tray one.
   "github:fkiene/llmtrim[matching=musl]" = "0.13.9"
 
-  "aqua:vshulcz/deja-vu" = "0.26.1"
+  "aqua:vshulcz/deja-vu" = "0.26.3"
 
 [settings]
   python.uv_venv_auto                 = true

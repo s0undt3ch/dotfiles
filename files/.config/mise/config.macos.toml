@@ -4,22 +4,22 @@
   "github:fkiene/llmtrim" = "0.13.9"
 
   # Work-only (Paddle).
-  aws = { version = "2.44.5", symlink_bins = "true" }
+  aws = { version = "2.44.9", symlink_bins = "true" }
   # pydantic-core has no 3.15 wheel yet. --managed-python skips Homebrew's
   # OpenSSL 4 build, which lacks the ssl.PROTOCOL_TLSv1 the connector needs.
   "pipx:snowflake-cli"    = { version = "3.36.0", uvx_args = "--python 3.14 --managed-python" }
   "npm:@dust-tt/dust-cli" = "0.4.6"
-  "npm:@elgato/cli"       = "1.10.7"
+  "npm:@elgato/cli"       = "1.10.8"
 
   # macOS-only CLI tools, moved off Homebrew.
   ast-grep                     = "0.51.4"
   "pipx:codespell"             = "2.4.3"
-  copier                       = "9.19.1"
+  copier                       = "9.19.3"
   docker-compose               = "5.8.1"
   git-filter-repo              = "2.47.0"
   git-lfs                      = "3.8.1"
   gum                          = "2.0.2"
-  hadolint                     = "2.17.0"
+  hadolint                     = "2.18.0"
   helm                         = "4.3.3"
   helm-ls                      = "0.5.5"
   "github:pamburus/hl"         = "0.36.8"
@@ -28,7 +28,7 @@
   "npm:sql-formatter"          = "15.10.1"
   terraform                    = "1.17.3"
   terraform-docs               = "0.25.1"
-  vault                        = "2.2.2"
+  vault                        = "2.2.3"
   "github:tsenart/vegeta"      = "12.13.0"
   "npm:yaml-language-server"   = "2.0.0"
   yq                           = "4.55.1"
